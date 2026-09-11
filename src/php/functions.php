@@ -4,6 +4,8 @@
  * Funções auxiliares para formulários
  */
 
+require_once __DIR__ . '/runtimeConfig.php';
+
 // Inicia output buffering para evitar problemas com session_start()
 // Isso permite que session_start() seja chamado mesmo se houver algum output anterior
 if (!ob_get_level()) {
@@ -230,11 +232,11 @@ function regenerateCSRFToken()
 function getEnvValue($key, $default = '')
 {
     $value = getenv($key);
-    if ($value === false || $value === null) {
-        return $default;
+    if ($value !== false && $value !== null) {
+        return trim((string)$value);
     }
 
-    return trim((string)$value);
+    return getRuntimeConfigValue($key, $default);
 }
 
 /**
@@ -254,7 +256,7 @@ function isTurnstileEnabled()
     }
 
     if ($enabled === '1' || $enabled === 'true' || $enabled === 'on') {
-        return !empty($siteKey) && !empty($secretKey);
+        return true;
     }
 
     // auto

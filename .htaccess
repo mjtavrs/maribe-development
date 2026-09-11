@@ -1,8 +1,6 @@
-# Variáveis de ambiente (Turnstile)
+# Configurações públicas de proteção dos formulários
 <IfModule mod_env.c>
     SetEnv TURNSTILE_ENABLED true
-    SetEnv TURNSTILE_SITE_KEY "0x4AAAAAACoypuNBxpT-fbVO"
-    SetEnv TURNSTILE_SECRET_KEY "0x4AAAAAACoypnmS2XETFbjCTAJ7Y2tEanY"
     SetEnv RATE_LIMIT_ENABLED true
     SetEnv RATE_LIMIT_MAX_REQUESTS 5
     SetEnv RATE_LIMIT_WINDOW_SECONDS 300
@@ -86,7 +84,7 @@ DirectoryIndex index.php
 ErrorDocument 404 /404.php
 
 # Protege arquivos sensíveis
-<FilesMatch "^(\.htaccess|\.env|composer\.(json|lock)|package(-lock)?\.json)$">
+<FilesMatch "^(\.htaccess|\.env|maribe-config\.php|composer\.(json|lock)|package(-lock)?\.json)$">
     Require all denied
 </FilesMatch>
 

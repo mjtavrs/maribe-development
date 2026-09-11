@@ -35,6 +35,39 @@ Este documento lista todos os arquivos que devem ser enviados para a Hostinger e
 ✓ favicon.png
 ```
 
+### 🔐 Configuração privada do Turnstile
+
+Antes de publicar o novo `.htaccess`, crie manualmente o arquivo `maribe-config.php` um nível acima de `public_html`. Use `maribe-config.example.php` como modelo, mas preencha o arquivo privado apenas no servidor.
+
+Estruturas esperadas na Hostinger:
+
+```text
+/home/usuario/domains/maribe.arq.br/
+├── maribe-config.php
+└── public_html/
+```
+
+ou:
+
+```text
+/home/usuario/
+├── maribe-config.php
+└── public_html/
+```
+
+O arquivo privado deve retornar as chaves atuais do widget:
+
+```php
+<?php
+
+return [
+    'TURNSTILE_SITE_KEY' => 'chave-publica-do-widget',
+    'TURNSTILE_SECRET_KEY' => 'nova-chave-secreta',
+];
+```
+
+Não coloque `maribe-config.php` dentro do repositório, não o envie para `public_html` e não compartilhe seu conteúdo em mensagens ou capturas de tela.
+
 ### 📝 Documentação (Opcional, mas recomendado)
 ```
 ✓ README.md                  (Documentação do projeto)
@@ -75,6 +108,8 @@ Este documento lista todos os arquivos que devem ser enviados para a Hostinger e
 ✗ *.key
 ✗ *.pem
 ✗ config.php (se tiver dados sensíveis)
+✗ maribe-config.php (deve ficar fora de public_html)
+✗ maribe-config.example.php (modelo apenas local)
 ```
 
 ### 📦 Arquivos de Build (se existirem no futuro)
@@ -155,10 +190,19 @@ Certifique-se de que estas extensões estão habilitadas:
 - Se os formulários enviarem emails, configure SMTP no painel
 - Ou use a função `mail()` do PHP (pode ter limitações)
 
-### 5. Verificar Permissões
+### 5. Configurar e rotacionar o Turnstile
+
+1. No Cloudflare, abra o widget da Maribe em **Turnstile → Settings → Rotate Secret Key**.
+2. Mantenha o período de transição para que a chave anterior continue válida durante a publicação.
+3. Crie o `maribe-config.php` fora de `public_html` com a nova chave.
+4. Envie o novo `.htaccess`, `src/php/functions.php` e `src/php/runtimeConfig.php`.
+5. Teste um formulário antes do fim do período de transição.
+
+### 6. Verificar Permissões
 - Arquivos: `644` (rw-r--r--)
 - Diretórios: `755` (rwxr-xr-x)
 - `.htaccess`: `644`
+- `maribe-config.php`: `600` ou a permissão mais restritiva aceita pela hospedagem
 
 ---
 
@@ -192,6 +236,7 @@ Após enviar os arquivos, teste:
 
 ### Formulários não funcionam
 - Verifique se `src/php/` contém todos os arquivos de formulário
+- Verifique se `maribe-config.php` está fora de `public_html`, legível pelo PHP e contém as duas chaves do Turnstile
 - Verifique se sessões PHP estão funcionando
 - Verifique logs de erro no painel
 

@@ -33,6 +33,8 @@
 ✓ favicon.png
 ```
 
+O arquivo privado `maribe-config.php` deve ser criado manualmente um nível acima de `public_html`. Ele não faz parte do upload público.
+
 ### 📝 Documentação (Opcional)
 ```
 ✓ README.md
@@ -70,6 +72,8 @@
 ✗ *.key
 ✗ *.pem
 ✗ config.php (se tiver dados sensíveis)
+✗ maribe-config.php (nunca enviar para public_html)
+✗ maribe-config.example.php (modelo apenas local)
 ```
 
 ### 🗑️ Arquivos Temporários e de Sistema
@@ -99,7 +103,19 @@
 ### 2. Verificar .htaccess
 ✅ Certifique-se de que o arquivo `.htaccess` está na raiz do projeto
 
-### 3. Estrutura Final no Servidor
+### 3. Configurar o Turnstile fora de public_html
+
+✅ Rotacione a chave secreta no painel do Cloudflare e crie o arquivo privado antes de enviar o novo `.htaccess`:
+
+```text
+diretorio-do-dominio/
+├── maribe-config.php
+└── public_html/
+```
+
+Use `maribe-config.example.php` como referência. O arquivo real deve conter a chave pública e a nova chave secreta e, de preferência, usar permissão `600`.
+
+### 4. Estrutura Final no Servidor
 ```
 public_html/
 ├── .htaccess
@@ -148,6 +164,7 @@ public_html/
 │       ├── contractForm.php
 │       ├── finalBudgetForm.php
 │       ├── functions.php
+│       ├── runtimeConfig.php
 │       ├── get-csrf-token.php
 │       ├── get-errors.php
 │       ├── i18n.php
@@ -170,6 +187,9 @@ public_html/
 
 - [ ] Todos os arquivos PHP estão na raiz
 - [ ] `.htaccess` está na raiz
+- [ ] A chave secreta foi rotacionada no Cloudflare
+- [ ] `maribe-config.php` foi criado fora de `public_html`
+- [ ] `maribe-config.php` não está no repositório nem no upload público
 - [ ] Todos os diretórios `assets/`, `includes/`, `src/`, `styles/` estão completos
 - [ ] E-mail de destino nos formulários está configurado corretamente
 - [ ] Nenhum arquivo de desenvolvimento local está incluído (router.php, scripts .bat/.ps1/.sh)

@@ -13,6 +13,7 @@ desktop.ini
 *.p12
 config.php
 config.local.php
+maribe-config.php
 
 # Logs
 *.log
