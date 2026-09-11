@@ -77,6 +77,7 @@ $turnstileSiteKey = getTurnstileSiteKey();
             'subjectOther' => t('validation.subjectOther'),
             'minLength' => t('validation.minLength'),
             'maxLength' => t('validation.maxLength'),
+            'characterCount' => t('validation.characterCount'),
             'numericGreaterThanZero' => t('validation.numericGreaterThanZero'),
             'selectOption' => t('validation.selectOption'),
             'submitGenericError' => t('validation.submitGenericError'),
@@ -124,19 +125,19 @@ $turnstileSiteKey = getTurnstileSiteKey();
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="name" id="name" placeholder="<?php echo htmlspecialchars(t('proposal.form.namePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="name" required aria-required="true" minlength="2">
+                        <input type="text" name="name" id="name" placeholder="<?php echo htmlspecialchars(t('proposal.form.namePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="name" required aria-required="true" minlength="2" maxlength="<?php echo getFormFieldMaxLength($formId, 'name'); ?>">
                         <label for="name" class="floating-label"><?php echo htmlspecialchars(t('proposal.form.name'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="address" id="address" placeholder="<?php echo htmlspecialchars(t('proposal.form.addressPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="street-address" required aria-required="true">
+                        <input type="text" name="address" id="address" placeholder="<?php echo htmlspecialchars(t('proposal.form.addressPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="street-address" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'address'); ?>">
                         <label for="address" class="floating-label"><?php echo htmlspecialchars(t('proposal.form.address'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="maisImportanteNoOrcamento" id="maisImportanteNoOrcamento" placeholder="<?php echo htmlspecialchars(t('proposal.form.mostImportantPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="on" required aria-required="true">
+                        <input type="text" name="maisImportanteNoOrcamento" id="maisImportanteNoOrcamento" placeholder="<?php echo htmlspecialchars(t('proposal.form.mostImportantPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="on" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'maisImportanteNoOrcamento'); ?>">
                         <label for="maisImportanteNoOrcamento" class="floating-label"><?php echo htmlspecialchars(t('proposal.form.mostImportant'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
@@ -144,17 +145,17 @@ $turnstileSiteKey = getTurnstileSiteKey();
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('proposal.form.hasBlueprint'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="imovelTemPlantaOuNao" id="imovelComPlanta" value="<?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="imovelTemPlantaOuNao" id="imovelComPlanta" value="yes" required aria-required="true">
                             <label for="imovelComPlanta"><?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="imovelTemPlantaOuNao" id="imovelSemPlanta" value="<?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="imovelTemPlantaOuNao" id="imovelSemPlanta" value="no" required aria-required="true">
                             <label for="imovelSemPlanta"><?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
                     <div class="form-field">
                         <div class="floating-label-wrapper">
-                            <input type="text" name="apartamentoCompletoOuAlgunsAmbientes" id="apartamentoCompletoOuAlgunsAmbientes" placeholder="<?php echo htmlspecialchars(t('proposal.form.apartmentCompletePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off" required aria-required="true">
+                            <input type="text" name="apartamentoCompletoOuAlgunsAmbientes" id="apartamentoCompletoOuAlgunsAmbientes" placeholder="<?php echo htmlspecialchars(t('proposal.form.apartmentCompletePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'apartamentoCompletoOuAlgunsAmbientes'); ?>">
                             <label for="apartamentoCompletoOuAlgunsAmbientes" class="floating-label"><?php echo htmlspecialchars(t('proposal.form.apartmentComplete'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </div>
@@ -162,13 +163,13 @@ $turnstileSiteKey = getTurnstileSiteKey();
                 <div class="twoColumnsInForm">
                     <div class="form-field">
                         <div class="floating-label-wrapper">
-                            <input type="text" name="quantasPessoasResidemEIdades" id="quantasPessoasResidemEIdades" placeholder="<?php echo htmlspecialchars(t('proposal.form.residentsPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="on" required aria-required="true">
+                            <input type="text" name="quantasPessoasResidemEIdades" id="quantasPessoasResidemEIdades" placeholder="<?php echo htmlspecialchars(t('proposal.form.residentsPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="on" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'quantasPessoasResidemEIdades'); ?>">
                             <label for="quantasPessoasResidemEIdades" class="floating-label"><?php echo htmlspecialchars(t('proposal.form.residents'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </div>
                     <div class="form-field">
                         <div class="floating-label-wrapper">
-                            <input type="text" name="tamanhoEmMetrosQuadrados" id="tamanhoEmMetrosQuadrados" placeholder="<?php echo htmlspecialchars(t('proposal.form.sizePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off" required aria-required="true" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?">
+                            <input type="text" name="tamanhoEmMetrosQuadrados" id="tamanhoEmMetrosQuadrados" placeholder="<?php echo htmlspecialchars(t('proposal.form.sizePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="off" required aria-required="true" inputmode="decimal" pattern="[0-9]+([.,][0-9]+)?" maxlength="<?php echo getFormFieldMaxLength($formId, 'tamanhoEmMetrosQuadrados'); ?>" data-max-value="100000">
                             <label for="tamanhoEmMetrosQuadrados" class="floating-label"><?php echo htmlspecialchars(t('proposal.form.size'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </div>
@@ -177,22 +178,22 @@ $turnstileSiteKey = getTurnstileSiteKey();
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('proposal.form.demolition'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="haveraDemolicaoOuConstrucaoDeParedes" id="haveraDemolicao" value="<?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="haveraDemolicaoOuConstrucaoDeParedes" id="haveraDemolicao" value="yes" required aria-required="true">
                             <label for="haveraDemolicao"><?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="haveraDemolicaoOuConstrucaoDeParedes" id="naoHaveraDemolicao" value="<?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="haveraDemolicaoOuConstrucaoDeParedes" id="naoHaveraDemolicao" value="no" required aria-required="true">
                             <label for="naoHaveraDemolicao"><?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('proposal.form.electrical'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="vaiModificarEletrica" id="modificarEletrica" value="<?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiModificarEletrica" id="modificarEletrica" value="yes" required aria-required="true">
                             <label for="modificarEletrica"><?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="vaiModificarEletrica" id="naoModificarEletrica" value="<?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiModificarEletrica" id="naoModificarEletrica" value="no" required aria-required="true">
                             <label for="naoModificarEletrica"><?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
@@ -201,22 +202,22 @@ $turnstileSiteKey = getTurnstileSiteKey();
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('proposal.form.plaster'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="vaiModificarGesso" id="modificarGesso" value="<?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiModificarGesso" id="modificarGesso" value="yes" required aria-required="true">
                             <label for="modificarGesso"><?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="vaiModificarGesso" id="naoModificarGesso" value="<?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiModificarGesso" id="naoModificarGesso" value="no" required aria-required="true">
                             <label for="naoModificarGesso"><?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('proposal.form.finishing'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="vaiModificarRevestimentoOuBancadas" id="modificarRevestimentoOuBancadas" value="<?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiModificarRevestimentoOuBancadas" id="modificarRevestimentoOuBancadas" value="yes" required aria-required="true">
                             <label for="modificarRevestimentoOuBancadas"><?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="vaiModificarRevestimentoOuBancadas" id="naoModificarRevestimentoOuBancadas" value="<?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiModificarRevestimentoOuBancadas" id="naoModificarRevestimentoOuBancadas" value="no" required aria-required="true">
                             <label for="naoModificarRevestimentoOuBancadas"><?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
@@ -225,22 +226,22 @@ $turnstileSiteKey = getTurnstileSiteKey();
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('proposal.form.furniture'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="vaiAproveitarEOuModificarAlgumMovel" id="aproveitarEOuModificarMovelExistente" value="<?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiAproveitarEOuModificarAlgumMovel" id="aproveitarEOuModificarMovelExistente" value="yes" required aria-required="true">
                             <label for="aproveitarEOuModificarMovelExistente"><?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="vaiAproveitarEOuModificarAlgumMovel" id="naoAproveitarEOuModificarMovelExistente" value="<?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="vaiAproveitarEOuModificarAlgumMovel" id="naoAproveitarEOuModificarMovelExistente" value="no" required aria-required="true">
                             <label for="naoAproveitarEOuModificarMovelExistente"><?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('proposal.form.carpentry'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="pensaEmFazerMoveisComMarcenariaOuPlanejados" id="iraFazerMarcenariaOuPlanejados" value="<?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="pensaEmFazerMoveisComMarcenariaOuPlanejados" id="iraFazerMarcenariaOuPlanejados" value="yes" required aria-required="true">
                             <label for="iraFazerMarcenariaOuPlanejados"><?php echo htmlspecialchars(t('proposal.form.yes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="pensaEmFazerMoveisComMarcenariaOuPlanejados" id="naoIraFazerMarcenariaOuPlanejados" value="<?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="pensaEmFazerMoveisComMarcenariaOuPlanejados" id="naoIraFazerMarcenariaOuPlanejados" value="no" required aria-required="true">
                             <label for="naoIraFazerMarcenariaOuPlanejados"><?php echo htmlspecialchars(t('proposal.form.no'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
@@ -248,8 +249,11 @@ $turnstileSiteKey = getTurnstileSiteKey();
                 <div class="form-field">
                     <label for="duvidasOuInformacoesAAcrescentar">
                         <span><?php echo htmlspecialchars(t('proposal.form.additionalInfo'), ENT_QUOTES, 'UTF-8'); ?></span>
-                        <textarea name="duvidasOuInformacoesAAcrescentar" id="duvidasOuInformacoesAAcrescentar" rows="6" placeholder="<?php echo htmlspecialchars(t('proposal.form.additionalInfoPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>"></textarea>
+                        <textarea name="duvidasOuInformacoesAAcrescentar" id="duvidasOuInformacoesAAcrescentar" rows="6" placeholder="<?php echo htmlspecialchars(t('proposal.form.additionalInfoPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" data-character-limit="<?php echo getFormFieldMaxLength($formId, 'duvidasOuInformacoesAAcrescentar'); ?>" aria-describedby="additionalInfoCounter"></textarea>
                     </label>
+                    <div class="field-support">
+                        <span class="character-counter" id="additionalInfoCounter" data-character-counter-for="duvidasOuInformacoesAAcrescentar"></span>
+                    </div>
                 </div>
                 <div class="form-field privacy-field">
                     <label for="privacy" id="privacyLabel">

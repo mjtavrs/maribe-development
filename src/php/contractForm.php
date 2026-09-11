@@ -7,8 +7,25 @@ $errosPorCampo = [];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
+    $formId = 'contract';
+    if (!hasOnlyExpectedPostFields($formId)) {
+        $erros[] = 'Os dados enviados são inválidos. Recarregue a página e tente novamente.';
+        redirectWithStatus('error', $erros);
+    }
+
+    $csrfToken = getPostString('csrf_token');
+    $name = getPostString('name');
+    $emailAddress = getPostString('email');
+    $cpfValue = getPostString('cpf');
+    $rgValue = getPostString('rg');
+    $projectAddressValue = getPostString('projectAddress');
+    $clientAddressValue = getPostString('clientAddress');
+    $birthDate = getPostString('clientBirthDate');
+    $paymentMethodValue = getPostString('paymentMethod');
+    $privacyConsent = getPostString('privacy');
+
     // Validação CSRF
-    if (empty($_POST["csrf_token"]) || !validateCSRFToken($_POST["csrf_token"])) {
+    if ($csrfToken === '' || !validateCSRFToken($csrfToken)) {
         $erros[] = 'Token de segurança inválido. Por favor, recarregue a página e tente novamente.';
         redirectWithStatus('error', $erros);
     }
@@ -21,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Validação Cloudflare Turnstile
     if (isTurnstileEnabled()) {
-        $turnstileToken = $_POST['cf-turnstile-response'] ?? '';
+        $turnstileToken = getPostString('cf-turnstile-response');
         $clientIp = getClientIpAddress();
         if (!verifyTurnstileToken($turnstileToken, $clientIp)) {
             $erros[] = 'Verificação de segurança falhou. Tente novamente.';
@@ -38,36 +55,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Validação e sanitização do nome
-    if (empty($_POST["name"])) {
+    $nameLimit = getFormFieldMaxLength($formId, 'name');
+    if (trim($name) === '') {
         $errosPorCampo["name"] = "Por favor, digite seu nome.";
     } else {
-        $nome = sanitizeForEmail($_POST["name"]);
+        $nome = sanitizeForEmail($name);
 
-        if (strlen(trim($_POST["name"])) < 2) {
+        if (getCountedTextLength(trim($name)) < 2) {
             $errosPorCampo["name"] = "O nome deve ter pelo menos 2 caracteres.";
+        } elseif (getCountedTextLength($name) > $nameLimit) {
+            $errosPorCampo["name"] = t('validation.maxLength', ['max' => $nameLimit]);
         }
     }
 
     // Validação e sanitização do email
     $email = '';
-    if (!empty($_POST["email"])) {
-        if (!validateEmail($_POST["email"])) {
+    $emailLimit = getFormFieldMaxLength($formId, 'email');
+    if (trim($emailAddress) !== '') {
+        if (getCountedTextLength($emailAddress) > $emailLimit) {
+            $errosPorCampo["email"] = t('validation.maxLength', ['max' => $emailLimit]);
+        } elseif (!validateEmail($emailAddress)) {
             $errosPorCampo["email"] = "Formato de e-mail inválido.";
         } else {
-            $email = sanitizeInput($_POST["email"]);
+            $email = sanitizeInput($emailAddress);
         }
     }
 
     // Validação e sanitização do CPF
-    if (empty($_POST["cpf"])) {
+    if (trim($cpfValue) === '') {
         $errosPorCampo["cpf"] = "Por favor, digite seu CPF.";
     } else {
         // Validação completa de CPF
-        if (!validateCPF($_POST["cpf"])) {
+        if (getCountedTextLength($cpfValue) > getFormFieldMaxLength($formId, 'cpf') || !validateCPF($cpfValue)) {
             $errosPorCampo["cpf"] = "CPF inválido. Por favor, verifique os dígitos informados.";
         } else {
             // Remove caracteres não numéricos para armazenar
-            $cpf = preg_replace('/\D/', '', $_POST["cpf"]);
+            $cpf = preg_replace('/\D/', '', $cpfValue);
             // Formata para exibição (XXX.XXX.XXX-XX)
             $cpfFormatado = preg_replace('/(\d{3})(\d{3})(\d{3})(\d{2})/', '$1.$2.$3-$4', $cpf);
             $cpf = sanitizeForEmail($cpfFormatado);
@@ -75,45 +98,55 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Validação e sanitização do RG
-    if (empty($_POST["rg"])) {
+    $rgDigits = preg_replace('/\D/', '', $rgValue);
+    if (trim($rgValue) === '') {
         $errosPorCampo["rg"] = "Por favor, digite seu RG.";
+    } elseif (getCountedTextLength($rgValue) > getFormFieldMaxLength($formId, 'rg') ||
+        strlen($rgDigits) < 7 || strlen($rgDigits) > 9) {
+        $errosPorCampo["rg"] = t('validation.rg');
     } else {
-        $rg = sanitizeForEmail($_POST["rg"]);
+        $rg = sanitizeForEmail($rgValue);
     }
 
     // Validação e sanitização do endereço do projeto
-    if (empty($_POST["projectAddress"])) {
+    if (trim($projectAddressValue) === '') {
         $errosPorCampo["projectAddress"] = "Por favor, digite o endereço do projeto.";
+    } elseif (getCountedTextLength($projectAddressValue) > getFormFieldMaxLength($formId, 'projectAddress')) {
+        $errosPorCampo["projectAddress"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'projectAddress')]);
     } else {
-        $projectAddress = sanitizeForEmail($_POST["projectAddress"]);
+        $projectAddress = sanitizeForEmail($projectAddressValue);
     }
 
     // Validação e sanitização do endereço do cliente
-    if (empty($_POST["clientAddress"])) {
+    if (trim($clientAddressValue) === '') {
         $errosPorCampo["clientAddress"] = "Por favor, digite seu endereço.";
+    } elseif (getCountedTextLength($clientAddressValue) > getFormFieldMaxLength($formId, 'clientAddress')) {
+        $errosPorCampo["clientAddress"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'clientAddress')]);
     } else {
-        $clientAddress = sanitizeForEmail($_POST["clientAddress"]);
+        $clientAddress = sanitizeForEmail($clientAddressValue);
     }
 
     // Validação da data de nascimento
-    if (empty($_POST["clientBirthDate"])) {
+    if (trim($birthDate) === '') {
         $errosPorCampo["clientBirthDate"] = "Por favor, insira sua data de nascimento.";
     } else {
-        $clientBirthDate = sanitizeForEmail($_POST["clientBirthDate"]);
+        $clientBirthDate = sanitizeForEmail($birthDate);
         // Validação básica de data (formato YYYY-MM-DD)
-        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $_POST["clientBirthDate"])) {
+        if (!validateAdultBirthDate($birthDate)) {
             $errosPorCampo["clientBirthDate"] = "Formato de data inválido. Use o formato YYYY-MM-DD.";
         }
     }
 
     // Validação da forma de pagamento
-    if (empty($_POST["paymentMethod"])) {
+    if (trim($paymentMethodValue) === '') {
         $errosPorCampo["paymentMethod"] = "Por favor, informe a forma de pagamento escolhida.";
+    } elseif (getCountedTextLength($paymentMethodValue) > getFormFieldMaxLength($formId, 'paymentMethod')) {
+        $errosPorCampo["paymentMethod"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'paymentMethod')]);
     } else {
-        $paymentMethod = sanitizeForEmail($_POST["paymentMethod"]);
+        $paymentMethod = sanitizeForEmail($paymentMethodValue);
     }
 
-    if (!hasAcceptedPrivacyPolicy($_POST["privacy"] ?? null)) {
+    if (!hasAcceptedPrivacyPolicy($privacyConsent)) {
         $errosPorCampo["privacy"] = t('validation.privacy');
     }
 

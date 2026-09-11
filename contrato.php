@@ -128,13 +128,13 @@ $turnstileSiteKey = getTurnstileSiteKey();
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="name" id="name" autocomplete="name" required aria-required="true" placeholder="<?php echo htmlspecialchars(t('contract.form.name'), ENT_QUOTES, 'UTF-8'); ?>" minlength="2">
+                        <input type="text" name="name" id="name" autocomplete="name" required aria-required="true" placeholder="<?php echo htmlspecialchars(t('contract.form.name'), ENT_QUOTES, 'UTF-8'); ?>" minlength="2" maxlength="<?php echo getFormFieldMaxLength($formId, 'name'); ?>">
                         <label for="name" class="floating-label"><?php echo htmlspecialchars(t('contract.form.name'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="email" name="email" id="email" placeholder="<?php echo htmlspecialchars(t('contract.form.emailPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" aria-required="false">
+                        <input type="email" name="email" id="email" placeholder="<?php echo htmlspecialchars(t('contract.form.emailPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" aria-required="false" maxlength="<?php echo getFormFieldMaxLength($formId, 'email'); ?>">
                         <label for="email" class="floating-label"><?php echo htmlspecialchars(t('contract.form.email'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
@@ -152,25 +152,25 @@ $turnstileSiteKey = getTurnstileSiteKey();
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="projectAddress" id="projectAddress" placeholder="<?php echo htmlspecialchars(t('contract.form.projectAddressPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="street-address" required aria-required="true">
+                        <input type="text" name="projectAddress" id="projectAddress" placeholder="<?php echo htmlspecialchars(t('contract.form.projectAddressPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="street-address" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'projectAddress'); ?>">
                         <label for="projectAddress" class="floating-label"><?php echo htmlspecialchars(t('contract.form.projectAddress'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="clientAddress" id="clientAddress" placeholder="<?php echo htmlspecialchars(t('contract.form.clientAddressPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="street-address" required aria-required="true">
+                        <input type="text" name="clientAddress" id="clientAddress" placeholder="<?php echo htmlspecialchars(t('contract.form.clientAddressPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="street-address" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'clientAddress'); ?>">
                         <label for="clientAddress" class="floating-label"><?php echo htmlspecialchars(t('contract.form.clientAddress'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
                 <div class="form-field">
                     <label for="clientBirthDate">
                         <?php echo htmlspecialchars(t('contract.form.birthDate'), ENT_QUOTES, 'UTF-8'); ?>
-                        <input type="date" name="clientBirthDate" id="clientBirthDate" required aria-required="true" max="<?php echo date('Y-m-d', strtotime('-18 years')); ?>">
+                        <input type="date" name="clientBirthDate" id="clientBirthDate" required aria-required="true" min="<?php echo date('Y-m-d', strtotime('-120 years')); ?>" max="<?php echo date('Y-m-d', strtotime('-18 years')); ?>">
                     </label>
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="paymentMethod" id="paymentMethod" placeholder="<?php echo htmlspecialchars(t('contract.form.paymentMethodPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="on" required aria-required="true">
+                        <input type="text" name="paymentMethod" id="paymentMethod" placeholder="<?php echo htmlspecialchars(t('contract.form.paymentMethodPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="on" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'paymentMethod'); ?>">
                         <label for="paymentMethod" class="floating-label"><?php echo htmlspecialchars(t('contract.form.paymentMethod'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                     <div class="field-hint">

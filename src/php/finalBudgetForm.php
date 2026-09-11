@@ -7,8 +7,35 @@ $errosPorCampo = [];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
+    $formId = 'proposal';
+    if (!hasOnlyExpectedPostFields($formId)) {
+        $erros[] = 'Os dados enviados são inválidos. Recarregue a página e tente novamente.';
+        redirectWithStatus('error', $erros);
+    }
+
+    $csrfToken = getPostString('csrf_token');
+    $name = getPostString('name');
+    $address = getPostString('address');
+    $budgetPriority = getPostString('maisImportanteNoOrcamento');
+    $hasBlueprint = getPostString('imovelTemPlantaOuNao');
+    $projectScope = getPostString('apartamentoCompletoOuAlgunsAmbientes');
+    $residents = getPostString('quantasPessoasResidemEIdades');
+    $projectArea = getPostString('tamanhoEmMetrosQuadrados');
+    $hasDemolition = getPostString('haveraDemolicaoOuConstrucaoDeParedes');
+    $changesElectrical = getPostString('vaiModificarEletrica');
+    $changesPlaster = getPostString('vaiModificarGesso');
+    $changesFinishes = getPostString('vaiModificarRevestimentoOuBancadas');
+    $reusesFurniture = getPostString('vaiAproveitarEOuModificarAlgumMovel');
+    $plansCarpentry = getPostString('pensaEmFazerMoveisComMarcenariaOuPlanejados');
+    $additionalInformation = getPostString('duvidasOuInformacoesAAcrescentar');
+    $privacyConsent = getPostString('privacy');
+    $yesNoLabels = [
+        'yes' => t('proposal.form.yes'),
+        'no' => t('proposal.form.no')
+    ];
+
     // Validação CSRF
-    if (empty($_POST["csrf_token"]) || !validateCSRFToken($_POST["csrf_token"])) {
+    if ($csrfToken === '' || !validateCSRFToken($csrfToken)) {
         $erros[] = 'Token de segurança inválido. Por favor, recarregue a página e tente novamente.';
         redirectWithStatus('error', $erros);
     }
@@ -21,7 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Validação Cloudflare Turnstile
     if (isTurnstileEnabled()) {
-        $turnstileToken = $_POST['cf-turnstile-response'] ?? '';
+        $turnstileToken = getPostString('cf-turnstile-response');
         $clientIp = getClientIpAddress();
         if (!verifyTurnstileToken($turnstileToken, $clientIp)) {
             $erros[] = 'Verificação de segurança falhou. Tente novamente.';
@@ -38,111 +65,136 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Validação e sanitização do nome
-    if (empty($_POST["name"])) {
+    $nameLimit = getFormFieldMaxLength($formId, 'name');
+    if (trim($name) === '') {
         $errosPorCampo["name"] = "Por favor, digite seu nome.";
     } else {
-        $nome = sanitizeForEmail($_POST["name"]);
+        $nome = sanitizeForEmail($name);
 
-        if (strlen(trim($_POST["name"])) < 2) {
+        if (getCountedTextLength(trim($name)) < 2) {
             $errosPorCampo["name"] = "O nome deve ter pelo menos 2 caracteres.";
+        } elseif (getCountedTextLength($name) > $nameLimit) {
+            $errosPorCampo["name"] = t('validation.maxLength', ['max' => $nameLimit]);
         }
     }
 
     // Validação e sanitização do endereço
-    if (empty($_POST["address"])) {
+    if (trim($address) === '') {
         $errosPorCampo["address"] = "Por favor, digite seu endereço.";
+    } elseif (getCountedTextLength($address) > getFormFieldMaxLength($formId, 'address')) {
+        $errosPorCampo["address"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'address')]);
     } else {
-        $endereco = sanitizeForEmail($_POST["address"]);
+        $endereco = sanitizeForEmail($address);
     }
 
     // Validação do que é mais importante no orçamento
-    if (empty($_POST["maisImportanteNoOrcamento"])) {
+    if (trim($budgetPriority) === '') {
         $errosPorCampo["maisImportanteNoOrcamento"] = "Por favor, digite o que é mais importante no orçamento.";
+    } elseif (getCountedTextLength($budgetPriority) > getFormFieldMaxLength($formId, 'maisImportanteNoOrcamento')) {
+        $errosPorCampo["maisImportanteNoOrcamento"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'maisImportanteNoOrcamento')]);
     } else {
-        $o_que_e_mais_importante_no_orcamento = sanitizeForEmail($_POST["maisImportanteNoOrcamento"]);
+        $o_que_e_mais_importante_no_orcamento = sanitizeForEmail($budgetPriority);
     }
 
     // Validação se o imóvel tem planta
-    if (empty($_POST["imovelTemPlantaOuNao"])) {
+    $hasBlueprintLabel = getAllowedOptionLabel($hasBlueprint, $yesNoLabels);
+    if ($hasBlueprintLabel === null) {
         $errosPorCampo["imovelTemPlantaOuNao"] = "Por favor, marque se o projeto possui planta.";
     } else {
-        $projeto_tem_planta = sanitizeForEmail($_POST["imovelTemPlantaOuNao"]);
+        $projeto_tem_planta = sanitizeForEmail($hasBlueprintLabel);
     }
 
     // Validação se é apartamento completo ou alguns ambientes
-    if (empty($_POST["apartamentoCompletoOuAlgunsAmbientes"])) {
+    if (trim($projectScope) === '') {
         $errosPorCampo["apartamentoCompletoOuAlgunsAmbientes"] = "Por favor, informe se é o apartamento completo ou alguns ambientes.";
+    } elseif (getCountedTextLength($projectScope) > getFormFieldMaxLength($formId, 'apartamentoCompletoOuAlgunsAmbientes')) {
+        $errosPorCampo["apartamentoCompletoOuAlgunsAmbientes"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'apartamentoCompletoOuAlgunsAmbientes')]);
     } else {
-        $apartamento_completo_ou_ambientes = sanitizeForEmail($_POST["apartamentoCompletoOuAlgunsAmbientes"]);
+        $apartamento_completo_ou_ambientes = sanitizeForEmail($projectScope);
     }
 
     // Validação de quantas pessoas residem e idades
-    if (empty($_POST["quantasPessoasResidemEIdades"])) {
+    if (trim($residents) === '') {
         $errosPorCampo["quantasPessoasResidemEIdades"] = "Por favor, informe quantas pessoas vivem no apartamento e as idades.";
+    } elseif (getCountedTextLength($residents) > getFormFieldMaxLength($formId, 'quantasPessoasResidemEIdades')) {
+        $errosPorCampo["quantasPessoasResidemEIdades"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'quantasPessoasResidemEIdades')]);
     } else {
-        $quantas_pessoas_vivem_no_apartamento = sanitizeForEmail($_POST["quantasPessoasResidemEIdades"]);
+        $quantas_pessoas_vivem_no_apartamento = sanitizeForEmail($residents);
     }
 
     // Validação do tamanho em metros quadrados
-    if (empty($_POST["tamanhoEmMetrosQuadrados"])) {
+    if (trim($projectArea) === '') {
         $errosPorCampo["tamanhoEmMetrosQuadrados"] = "Por favor, informe qual o tamanho do espaço em m².";
     } else {
-        $tamanho_projeto = sanitizeForEmail($_POST["tamanhoEmMetrosQuadrados"]);
+        $tamanho_projeto = sanitizeForEmail($projectArea);
         // Validação básica: deve ser um número
-        if (!is_numeric(str_replace(',', '.', $_POST["tamanhoEmMetrosQuadrados"]))) {
+        if (getCountedTextLength($projectArea) > getFormFieldMaxLength($formId, 'tamanhoEmMetrosQuadrados') ||
+            !validateProjectArea($projectArea)) {
             $errosPorCampo["tamanhoEmMetrosQuadrados"] = "O tamanho em m² deve ser um número válido.";
         }
     }
 
     // Validação de demolição ou construção de paredes
-    if (empty($_POST["haveraDemolicaoOuConstrucaoDeParedes"])) {
+    $hasDemolitionLabel = getAllowedOptionLabel($hasDemolition, $yesNoLabels);
+    if ($hasDemolitionLabel === null) {
         $errosPorCampo["haveraDemolicaoOuConstrucaoDeParedes"] = "Por favor, marque se haverá demolição ou construção de paredes.";
     } else {
-        $demolicao_ou_construcao_paredes = sanitizeForEmail($_POST["haveraDemolicaoOuConstrucaoDeParedes"]);
+        $demolicao_ou_construcao_paredes = sanitizeForEmail($hasDemolitionLabel);
     }
 
     // Validação de modificação elétrica
-    if (empty($_POST["vaiModificarEletrica"])) {
+    $changesElectricalLabel = getAllowedOptionLabel($changesElectrical, $yesNoLabels);
+    if ($changesElectricalLabel === null) {
         $errosPorCampo["vaiModificarEletrica"] = "Por favor, marque se haverá modificação de elétrica.";
     } else {
-        $modificar_eletrica = sanitizeForEmail($_POST["vaiModificarEletrica"]);
+        $modificar_eletrica = sanitizeForEmail($changesElectricalLabel);
     }
 
     // Validação de modificação de gesso
-    if (empty($_POST["vaiModificarGesso"])) {
+    $changesPlasterLabel = getAllowedOptionLabel($changesPlaster, $yesNoLabels);
+    if ($changesPlasterLabel === null) {
         $errosPorCampo["vaiModificarGesso"] = "Por favor, marque se haverá modificação de gesso.";
     } else {
-        $modificar_gesso = sanitizeForEmail($_POST["vaiModificarGesso"]);
+        $modificar_gesso = sanitizeForEmail($changesPlasterLabel);
     }
 
     // Validação de modificação de revestimento ou bancada
-    if (empty($_POST["vaiModificarRevestimentoOuBancadas"])) {
+    $changesFinishesLabel = getAllowedOptionLabel($changesFinishes, $yesNoLabels);
+    if ($changesFinishesLabel === null) {
         $errosPorCampo["vaiModificarRevestimentoOuBancadas"] = "Por favor, marque se haverá modificação de revestimento ou bancada.";
     } else {
-        $modificar_revestimento_ou_bancada = sanitizeForEmail($_POST["vaiModificarRevestimentoOuBancadas"]);
+        $modificar_revestimento_ou_bancada = sanitizeForEmail($changesFinishesLabel);
     }
 
     // Validação de aproveitar ou modificar móvel existente
-    if (empty($_POST["vaiAproveitarEOuModificarAlgumMovel"])) {
+    $reusesFurnitureLabel = getAllowedOptionLabel($reusesFurniture, $yesNoLabels);
+    if ($reusesFurnitureLabel === null) {
         $errosPorCampo["vaiAproveitarEOuModificarAlgumMovel"] = "Por favor, marque se vai aproveitar ou modificar algum móvel existente.";
     } else {
-        $vai_aproveitar_e_ou_modificar_movel_existente = sanitizeForEmail($_POST["vaiAproveitarEOuModificarAlgumMovel"]);
+        $vai_aproveitar_e_ou_modificar_movel_existente = sanitizeForEmail($reusesFurnitureLabel);
     }
 
     // Validação de móveis com marcenaria ou planejados
-    if (empty($_POST["pensaEmFazerMoveisComMarcenariaOuPlanejados"])) {
+    $plansCarpentryLabel = getAllowedOptionLabel($plansCarpentry, $yesNoLabels);
+    if ($plansCarpentryLabel === null) {
         $errosPorCampo["pensaEmFazerMoveisComMarcenariaOuPlanejados"] = "Por favor, marque se pensa em fazer móveis com marcenaria ou planejados.";
     } else {
-        $pensa_em_fazer_moveis_com_marcenaria_ou_planejados = sanitizeForEmail($_POST["pensaEmFazerMoveisComMarcenariaOuPlanejados"]);
+        $pensa_em_fazer_moveis_com_marcenaria_ou_planejados = sanitizeForEmail($plansCarpentryLabel);
     }
 
     // Dúvidas ou informações adicionais (opcional)
     $outras_duvidas = "Sem outras dúvidas";
-    if (!empty($_POST["duvidasOuInformacoesAAcrescentar"])) {
-        $outras_duvidas = sanitizeForEmail($_POST["duvidasOuInformacoesAAcrescentar"]);
+    $additionalInformationLimit = getFormFieldMaxLength($formId, 'duvidasOuInformacoesAAcrescentar');
+    if (getCountedTextLength(trim($additionalInformation), true) > 0) {
+        if (getCountedTextLength($additionalInformation, true) > $additionalInformationLimit ||
+            !isMultilineTextWithinTechnicalLimits($formId, 'duvidasOuInformacoesAAcrescentar', $additionalInformation)) {
+            $errosPorCampo["duvidasOuInformacoesAAcrescentar"] = t('validation.maxLength', ['max' => $additionalInformationLimit]);
+        } else {
+            $outras_duvidas = formatMultilineTextForEmail($additionalInformation);
+        }
     }
 
-    if (!hasAcceptedPrivacyPolicy($_POST["privacy"] ?? null)) {
+    if (!hasAcceptedPrivacyPolicy($privacyConsent)) {
         $errosPorCampo["privacy"] = t('validation.privacy');
     }
 

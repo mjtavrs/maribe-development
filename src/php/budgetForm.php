@@ -7,8 +7,24 @@ $errosPorCampo = [];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
+    $formId = 'budget';
+    if (!hasOnlyExpectedPostFields($formId)) {
+        $erros[] = 'Os dados enviados são inválidos. Recarregue a página e tente novamente.';
+        redirectWithStatus('error', $erros);
+    }
+
+    $csrfToken = getPostString('csrf_token');
+    $name = getPostString('name');
+    $emailAddress = getPostString('email');
+    $phone = getPostString('phone');
+    $sourceCode = getPostString('howYouFoundUs');
+    $projectTypeCode = getPostString('whatAreWeWorkingOn');
+    $projectTimingCode = getPostString('whenToBeginTheProject');
+    $objective = getPostString('objective');
+    $privacyConsent = getPostString('privacy');
+
     // Validação CSRF
-    if (empty($_POST["csrf_token"]) || !validateCSRFToken($_POST["csrf_token"])) {
+    if ($csrfToken === '' || !validateCSRFToken($csrfToken)) {
         $erros[] = 'Token de segurança inválido. Por favor, recarregue a página e tente novamente.';
         redirectWithStatus('error', $erros);
     }
@@ -21,7 +37,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Validação Cloudflare Turnstile
     if (isTurnstileEnabled()) {
-        $turnstileToken = $_POST['cf-turnstile-response'] ?? '';
+        $turnstileToken = getPostString('cf-turnstile-response');
         $clientIp = getClientIpAddress();
         if (!verifyTurnstileToken($turnstileToken, $clientIp)) {
             $erros[] = 'Verificação de segurança falhou. Tente novamente.';
@@ -38,89 +54,99 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Validação e sanitização do nome
-    if (empty($_POST["name"])) {
+    $nameLimit = getFormFieldMaxLength($formId, 'name');
+    if (trim($name) === '') {
         $errosPorCampo["name"] = "Por favor, digite seu nome.";
     } else {
-        $nome = sanitizeForEmail($_POST["name"]);
+        $nome = sanitizeForEmail($name);
 
-        if (strlen(trim($_POST["name"])) < 2) {
+        if (getCountedTextLength(trim($name)) < 2) {
             $errosPorCampo["name"] = "O nome deve ter pelo menos 2 caracteres.";
+        } elseif (getCountedTextLength($name) > $nameLimit) {
+            $errosPorCampo["name"] = t('validation.maxLength', ['max' => $nameLimit]);
         }
     }
 
     // Validação e sanitização do email
-    if (empty($_POST["email"])) {
+    $emailLimit = getFormFieldMaxLength($formId, 'email');
+    if (trim($emailAddress) === '') {
         $errosPorCampo["email"] = "Por favor, digite seu e-mail.";
-    } elseif (!validateEmail($_POST["email"])) {
+    } elseif (getCountedTextLength($emailAddress) > $emailLimit) {
+        $errosPorCampo["email"] = t('validation.maxLength', ['max' => $emailLimit]);
+    } elseif (!validateEmail($emailAddress)) {
         $errosPorCampo["email"] = "Formato de e-mail inválido.";
     } else {
-        $email = sanitizeInput($_POST["email"]);
+        $email = sanitizeInput($emailAddress);
     }
 
-    // Validação e sanitização do telefone
-    $telefone = '';
     $telefoneFormatado = '';
-    if (!empty($_POST["phone"])) {
-        if (!validatePhone($_POST["phone"])) {
-            $errosPorCampo["phone"] = "Formato de telefone inválido. Por favor, insira um número de telefone válido.";
-        } else {
-            // Verifica se começa com "+" (formato internacional do autocomplete)
-            $hasPlusSign = strpos(trim($_POST["phone"]), '+') === 0;
-            
-            $telefone = preg_replace('/\D/', '', $_POST["phone"]);
-            
-            // Remove código do país do Brasil (55) se presente no início
-            // Isso corrige o problema do autocomplete do navegador
-            // Regras:
-            // 1. Se começa com "+55" (formato internacional), remove "+55"
-            // 2. Se tem mais de 11 dígitos e começa com "55", remove "55"
-            // 3. Se tem exatamente 10-11 dígitos, mantém (pode ser DDD 55 válido)
-            if ($hasPlusSign && substr($telefone, 0, 2) === '55') {
-                // Formato internacional: +55...
-                $telefone = substr($telefone, 2);
-            } else if (strlen($telefone) > 11 && substr($telefone, 0, 2) === '55') {
-                // Mais de 11 dígitos começando com 55 = código do país
-                $telefone = substr($telefone, 2);
-            }
-            // Se tem 10-11 dígitos e começa com 55, mantém (pode ser DDD 55)
-            
-            $telefoneFormatado = sanitizeForEmail($_POST["phone"]);
-        }
+    $phoneLimit = getFormFieldMaxLength($formId, 'phone');
+    if (trim($phone) === '') {
+        $errosPorCampo["phone"] = t('validation.required');
+    } elseif (getCountedTextLength($phone) > $phoneLimit || !validatePhone($phone)) {
+        $errosPorCampo["phone"] = t('validation.phone');
+    } else {
+        $telefoneFormatado = sanitizeForEmail($phone);
     }
 
     // Validação de como chegou até nós
-    if (empty($_POST["howYouFoundUs"])) {
+    $sourceLabels = [
+        'instagram' => t('budget.form.howYouFoundUsOptions.instagram'),
+        'referral' => t('budget.form.howYouFoundUsOptions.indicacao'),
+        'visited_project' => t('budget.form.howYouFoundUsOptions.visitaAProjetado')
+    ];
+    $sourceLabel = getAllowedOptionLabel($sourceCode, $sourceLabels);
+    if ($sourceLabel === null) {
         $errosPorCampo["howYouFoundUs"] = "Por favor, selecione de onde você veio.";
     } else {
-        $de_onde_veio = sanitizeForEmail($_POST["howYouFoundUs"]);
+        $de_onde_veio = sanitizeForEmail($sourceLabel);
     }
 
     // Validação do que será projetado
-    if (empty($_POST["whatAreWeWorkingOn"])) {
+    $projectTypeLabels = [
+        'full_residential_interiors' => t('budget.form.whatAreWeWorkingOnOptions.interioresResidencialCompleto'),
+        'selected_rooms' => t('budget.form.whatAreWeWorkingOnOptions.interioresAlgunsAmbientes'),
+        'full_commercial_interiors' => t('budget.form.whatAreWeWorkingOnOptions.interioresComercialCompleto'),
+        'architectural_project' => t('budget.form.whatAreWeWorkingOnOptions.projetoDeArquitetura')
+    ];
+    $projectTypeLabel = getAllowedOptionLabel($projectTypeCode, $projectTypeLabels);
+    if ($projectTypeLabel === null) {
         $errosPorCampo["whatAreWeWorkingOn"] = "Por favor, selecione o que será projetado.";
     } else {
-        $o_que_projetar = sanitizeForEmail($_POST["whatAreWeWorkingOn"]);
+        $o_que_projetar = sanitizeForEmail($projectTypeLabel);
     }
 
     // Validação de quando iniciar o projeto
-    if (empty($_POST["whenToBeginTheProject"])) {
+    $projectTimingLabels = [
+        'choosing_home' => t('budget.form.whenToBeginTheProjectOptions.escolhendoMeuNovoLar'),
+        'waiting_for_keys' => t('budget.form.whenToBeginTheProjectOptions.aguardandoAsChaves'),
+        'no_rush' => t('budget.form.whenToBeginTheProjectOptions.estouSemPressa'),
+        'urgent' => t('budget.form.whenToBeginTheProjectOptions.estouApressado')
+    ];
+    $projectTimingLabel = getAllowedOptionLabel($projectTimingCode, $projectTimingLabels);
+    if ($projectTimingLabel === null) {
         $errosPorCampo["whenToBeginTheProject"] = "Por favor, indique quando pretende iniciar o projeto.";
     } else {
-        $quando_comecar_projeto = sanitizeForEmail($_POST["whenToBeginTheProject"]);
+        $quando_comecar_projeto = sanitizeForEmail($projectTimingLabel);
     }
 
     // Validação do objetivo
-    if (empty($_POST["objective"])) {
+    $objectiveLimit = getFormFieldMaxLength($formId, 'objective');
+    $trimmedObjectiveLength = getCountedTextLength(trim($objective), true);
+    if ($trimmedObjectiveLength === 0) {
         $errosPorCampo["objective"] = "Por favor, descreva o objetivo do projeto.";
     } else {
-        $objetivo = sanitizeForEmail($_POST["objective"]);
+        $objetivo = formatMultilineTextForEmail($objective);
 
-        if (strlen(trim($_POST["objective"])) < 10) {
+        if ($trimmedObjectiveLength < 10) {
             $errosPorCampo["objective"] = "O objetivo deve ter pelo menos 10 caracteres.";
+        } elseif (getCountedTextLength($objective, true) > $objectiveLimit ||
+            !isMultilineTextWithinTechnicalLimits($formId, 'objective', $objective)) {
+            $errosPorCampo["objective"] = t('validation.maxLength', ['max' => $objectiveLimit]);
         }
     }
 
-    if (!hasAcceptedPrivacyPolicy($_POST["privacy"] ?? null)) {
+    if (!hasAcceptedPrivacyPolicy($privacyConsent)) {
         $errosPorCampo["privacy"] = t('validation.privacy');
     }
 

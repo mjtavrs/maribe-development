@@ -28,6 +28,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // Carrega sistema de internacionalização
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/formValidationRules.php';
 
 /**
  * Retorna a URL pública de um asset com versão baseada na data de modificação.
@@ -81,7 +82,7 @@ function sanitizeInput($data)
  */
 function sanitizeForEmail($data)
 {
-    if (empty($data)) {
+    if (!is_string($data) || $data === '') {
         return '';
     }
 
@@ -91,8 +92,9 @@ function sanitizeForEmail($data)
     // Remove barras invertidas
     $data = stripslashes($data);
 
-    // Converte quebras de linha para <br>
-    $data = nl2br(htmlspecialchars($data, ENT_QUOTES, 'UTF-8'));
+    // Campos de linha única não devem criar novas linhas no e-mail.
+    $data = preg_replace('/\R/u', ' ', $data);
+    $data = htmlspecialchars($data, ENT_QUOTES, 'UTF-8');
 
     return $data;
 }

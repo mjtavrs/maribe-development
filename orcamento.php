@@ -78,6 +78,7 @@ $turnstileSiteKey = getTurnstileSiteKey();
             'subjectOther' => t('validation.subjectOther'),
             'minLength' => t('validation.minLength'),
             'maxLength' => t('validation.maxLength'),
+            'characterCount' => t('validation.characterCount'),
             'numericGreaterThanZero' => t('validation.numericGreaterThanZero'),
             'selectOption' => t('validation.selectOption'),
             'submitGenericError' => t('validation.submitGenericError'),
@@ -129,19 +130,19 @@ $turnstileSiteKey = getTurnstileSiteKey();
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="text" name="name" id="name" placeholder="<?php echo htmlspecialchars(t('budget.form.namePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="name" required aria-required="true" minlength="2">
+                        <input type="text" name="name" id="name" placeholder="<?php echo htmlspecialchars(t('budget.form.namePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="name" required aria-required="true" minlength="2" maxlength="<?php echo getFormFieldMaxLength($formId, 'name'); ?>">
                         <label for="name" class="floating-label"><?php echo htmlspecialchars(t('budget.form.name'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="email" name="email" id="email" placeholder="<?php echo htmlspecialchars(t('budget.form.emailPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" required aria-required="true">
+                        <input type="email" name="email" id="email" placeholder="<?php echo htmlspecialchars(t('budget.form.emailPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'email'); ?>">
                         <label for="email" class="floating-label"><?php echo htmlspecialchars(t('budget.form.email'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="tel" name="phone" id="phone" placeholder="<?php echo htmlspecialchars(t('budget.form.phonePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="tel" maxlength="15" pattern="\(?[0-9]{2}\)? ?[0-9]{4,5}-?[0-9]{4}" inputmode="numeric" required aria-required="true">
+                        <input type="tel" name="phone" id="phone" placeholder="<?php echo htmlspecialchars(t('budget.form.phonePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="tel" maxlength="<?php echo getFormFieldMaxLength($formId, 'phone'); ?>" pattern="\(?[0-9]{2}\)? ?[0-9]{4,5}-?[0-9]{4}" inputmode="numeric" required aria-required="true">
                         <label for="phone" class="floating-label"><?php echo htmlspecialchars(t('budget.form.phone'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                     <div class="field-hint">
@@ -153,34 +154,34 @@ $turnstileSiteKey = getTurnstileSiteKey();
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('budget.form.howYouFoundUs'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="howYouFoundUs" id="instagram" value="<?php echo htmlspecialchars(t('budget.form.howYouFoundUsOptions.instagram'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="howYouFoundUs" id="instagram" value="instagram" required aria-required="true">
                             <label for="instagram"><?php echo htmlspecialchars(t('budget.form.howYouFoundUsOptions.instagram'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="howYouFoundUs" id="indicacao" value="<?php echo htmlspecialchars(t('budget.form.howYouFoundUsOptions.indicacao'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="howYouFoundUs" id="indicacao" value="referral" required aria-required="true">
                             <label for="indicacao"><?php echo htmlspecialchars(t('budget.form.howYouFoundUsOptions.indicacao'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="howYouFoundUs" id="visitaAProjetado" value="<?php echo htmlspecialchars(t('budget.form.howYouFoundUsOptions.visitaAProjetado'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="howYouFoundUs" id="visitaAProjetado" value="visited_project" required aria-required="true">
                             <label for="visitaAProjetado"><?php echo htmlspecialchars(t('budget.form.howYouFoundUsOptions.visitaAProjetado'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOn'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="whatAreWeWorkingOn" id="interioresResidencialCompleto" value="<?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.interioresResidencialCompleto'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whatAreWeWorkingOn" id="interioresResidencialCompleto" value="full_residential_interiors" required aria-required="true">
                             <label for="interioresResidencialCompleto"><?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.interioresResidencialCompleto'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="whatAreWeWorkingOn" id="interioresAlgunsAmbientes" value="<?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.interioresAlgunsAmbientes'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whatAreWeWorkingOn" id="interioresAlgunsAmbientes" value="selected_rooms" required aria-required="true">
                             <label for="interioresAlgunsAmbientes"><?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.interioresAlgunsAmbientes'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="whatAreWeWorkingOn" id="interioresComercialCompleto" value="<?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.interioresComercialCompleto'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whatAreWeWorkingOn" id="interioresComercialCompleto" value="full_commercial_interiors" required aria-required="true">
                             <label for="interioresComercialCompleto"><?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.interioresComercialCompleto'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="whatAreWeWorkingOn" id="projetoDeArquitetura" value="<?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.projetoDeArquitetura'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whatAreWeWorkingOn" id="projetoDeArquitetura" value="architectural_project" required aria-required="true">
                             <label for="projetoDeArquitetura"><?php echo htmlspecialchars(t('budget.form.whatAreWeWorkingOnOptions.projetoDeArquitetura'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
@@ -189,30 +190,33 @@ $turnstileSiteKey = getTurnstileSiteKey();
                     <fieldset>
                         <legend><?php echo htmlspecialchars(t('budget.form.whenToBeginTheProject'), ENT_QUOTES, 'UTF-8'); ?></legend>
                         <div>
-                            <input type="radio" name="whenToBeginTheProject" id="escolhendoMeuNovoLar" value="<?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.escolhendoMeuNovoLar'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whenToBeginTheProject" id="escolhendoMeuNovoLar" value="choosing_home" required aria-required="true">
                             <label for="escolhendoMeuNovoLar"><?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.escolhendoMeuNovoLar'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="whenToBeginTheProject" id="aguardandoAsChaves" value="<?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.aguardandoAsChaves'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whenToBeginTheProject" id="aguardandoAsChaves" value="waiting_for_keys" required aria-required="true">
                             <label for="aguardandoAsChaves"><?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.aguardandoAsChaves'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="whenToBeginTheProject" id="estouSemPressa" value="<?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.estouSemPressa'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whenToBeginTheProject" id="estouSemPressa" value="no_rush" required aria-required="true">
                             <label for="estouSemPressa"><?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.estouSemPressa'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                         <div>
-                            <input type="radio" name="whenToBeginTheProject" id="estouApressado" value="<?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.estouApressado'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true">
+                            <input type="radio" name="whenToBeginTheProject" id="estouApressado" value="urgent" required aria-required="true">
                             <label for="estouApressado"><?php echo htmlspecialchars(t('budget.form.whenToBeginTheProjectOptions.estouApressado'), ENT_QUOTES, 'UTF-8'); ?></label>
                         </div>
                     </fieldset>
                     <div class="form-field">
                         <label for="objective">
                             <span><?php echo htmlspecialchars(t('budget.form.objective'), ENT_QUOTES, 'UTF-8'); ?></span>
-                            <textarea name="objective" id="objective" rows="5" placeholder="<?php echo htmlspecialchars(t('budget.form.objectivePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true" minlength="10"></textarea>
+                            <textarea name="objective" id="objective" rows="5" placeholder="<?php echo htmlspecialchars(t('budget.form.objectivePlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" required aria-required="true" data-min-characters="10" data-character-limit="<?php echo getFormFieldMaxLength($formId, 'objective'); ?>" aria-describedby="objectiveHint objectiveCounter"></textarea>
                         </label>
-                        <div class="field-hint">
-                            <i class="ph-light ph-info hint-icon" aria-hidden="true"></i>
-                            <span><?php echo htmlspecialchars(t('budget.form.objectiveHint'), ENT_QUOTES, 'UTF-8'); ?></span>
+                        <div class="field-support">
+                            <div class="field-hint" id="objectiveHint">
+                                <i class="ph-light ph-info hint-icon" aria-hidden="true"></i>
+                                <span><?php echo htmlspecialchars(t('budget.form.objectiveHint'), ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                            <span class="character-counter" id="objectiveCounter" data-character-counter-for="objective"></span>
                         </div>
                     </div>
                 </div>

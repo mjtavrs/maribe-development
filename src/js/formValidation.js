@@ -14,6 +14,7 @@ const validationMessages = {
     subjectOther: 'Por favor, descreva o assunto (mínimo 3 caracteres).',
     minLength: 'Este campo deve ter pelo menos :min caracteres.',
     maxLength: 'Este campo deve ter no máximo :max caracteres.',
+    characterCount: ':current de :max caracteres',
     numericGreaterThanZero: 'Por favor, insira um valor numérico válido maior que zero.',
     selectOption: 'Por favor, selecione uma opção.',
     submitGenericError: 'Houve um erro ao enviar o formulário. Por favor, tente novamente.',
@@ -31,6 +32,46 @@ function getValidationMessage(key, params = {}) {
     return message;
 }
 
+function countCharacters(value, ignoreLineBreaks = false) {
+    const countedValue = ignoreLineBreaks
+        ? value.replace(/\r\n|\r|\n|\u2028|\u2029/g, '')
+        : value;
+
+    return Array.from(countedValue).length;
+}
+
+function getCharacterLimit(field) {
+    const limit = Number.parseInt(field.dataset.characterLimit || '', 10);
+    return Number.isInteger(limit) && limit > 0 ? limit : null;
+}
+
+function updateCharacterCounter(field) {
+    const limit = getCharacterLimit(field);
+    if (limit === null) {
+        return;
+    }
+
+    const counter = field.form?.querySelector(`[data-character-counter-for="${field.name}"]`);
+    if (!counter) {
+        return;
+    }
+
+    const currentLength = countCharacters(field.value, true);
+    counter.textContent = `${currentLength} / ${limit}`;
+    counter.setAttribute('aria-label', getValidationMessage('characterCount', {
+        current: currentLength,
+        max: limit
+    }));
+    counter.classList.toggle('is-near-limit', currentLength >= limit * 0.8 && currentLength <= limit);
+    counter.classList.toggle('is-over-limit', currentLength > limit);
+}
+
+function initCharacterCounters(form) {
+    form.querySelectorAll('textarea[data-character-limit]').forEach(textarea => {
+        updateCharacterCounter(textarea);
+    });
+}
+
 /**
  * Inicializa a validação de formulários na página
  */
@@ -39,6 +80,7 @@ export function initFormValidation() {
     
     forms.forEach(form => {
         form.addEventListener('submit', handleFormSubmit);
+        initCharacterCounters(form);
         
         // Validação em tempo real para campos de texto
         const inputs = form.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], textarea');
@@ -79,6 +121,14 @@ export function initFormValidation() {
                     }
                 }
                 clearFieldError(input);
+                if (input.matches('textarea[data-character-limit]')) {
+                    updateCharacterCounter(input);
+                    const characterLimit = getCharacterLimit(input);
+                    if (characterLimit !== null && countCharacters(input.value, true) > characterLimit) {
+                        input.classList.add('error');
+                        input.setAttribute('aria-invalid', 'true');
+                    }
+                }
                 // Para CPF, valida após 11 dígitos
                 if (input.name === 'cpf') {
                     const cpfNumbers = input.value.replace(/\D/g, '');
@@ -153,17 +203,7 @@ export function initFormValidation() {
         if (subjectSelect && subjectOtherWrapper && subjectOtherInput) {
             // Função para mostrar/esconder campo "Outros"
             const toggleSubjectOther = () => {
-                const currentLang = document.documentElement.lang || 'pt-br';
-                let outrosText = 'Outros';
-                
-                // Detecta o texto "Outros" baseado no idioma
-                if (currentLang.includes('en')) {
-                    outrosText = 'Other';
-                } else if (currentLang.includes('es')) {
-                    outrosText = 'Otros';
-                }
-                
-                if (subjectSelect.value === outrosText) {
+                if (subjectSelect.value === 'other') {
                     subjectOtherWrapper.style.display = 'block';
                     subjectOtherInput.setAttribute('required', 'true');
                     subjectOtherInput.setAttribute('aria-required', 'true');
@@ -254,15 +294,7 @@ function validateForm(form) {
     const subjectSelect = form.querySelector('select[name="subject"]');
     const subjectOtherInput = form.querySelector('input[name="subjectOther"]');
     if (subjectSelect && subjectOtherInput) {
-        const currentLang = document.documentElement.lang || 'pt-br';
-        let outrosText = 'Outros';
-        if (currentLang.includes('en')) {
-            outrosText = 'Other';
-        } else if (currentLang.includes('es')) {
-            outrosText = 'Otros';
-        }
-        
-        if (subjectSelect.value === outrosText) {
+        if (subjectSelect.value === 'other') {
             if (!subjectOtherInput.value || subjectOtherInput.value.trim().length < 3) {
                 showFieldError(subjectOtherInput, getValidationMessage('subjectOther'));
                 isValid = false;
@@ -325,6 +357,19 @@ function validateField(field) {
     }
     
     // Validação de tamanho mínimo
+    const minimumCharacters = Number.parseInt(field.dataset.minCharacters || '', 10);
+    if (Number.isInteger(minimumCharacters) &&
+        countCharacters(field.value.trim(), true) < minimumCharacters) {
+        showFieldError(field, getValidationMessage('minLength', { min: minimumCharacters }));
+        return false;
+    }
+
+    const characterLimit = getCharacterLimit(field);
+    if (characterLimit !== null && countCharacters(field.value, true) > characterLimit) {
+        showFieldError(field, getValidationMessage('maxLength', { max: characterLimit }));
+        return false;
+    }
+
     if (field.hasAttribute('minlength')) {
         const minLength = parseInt(field.getAttribute('minlength'));
         if (field.value.trim().length < minLength) {
@@ -363,7 +408,7 @@ function validateField(field) {
     // Validação de RG simples: pelo menos 7 dígitos numéricos
     if (field.name === 'rg' && field.value) {
         const rgDigits = field.value.replace(/\D/g, '');
-        if (rgDigits.length < 7) {
+        if (rgDigits.length < 7 || rgDigits.length > 9) {
             showFieldError(field, getValidationMessage('rg'));
             return false;
         }
@@ -373,8 +418,12 @@ function validateField(field) {
     if (field.name === 'tamanhoEmMetrosQuadrados' && field.value) {
         // Permite números com vírgula ou ponto como separador decimal
         const cleanValue = field.value.replace(',', '.');
-        const numValue = parseFloat(cleanValue);
-        if (isNaN(numValue) || numValue <= 0) {
+        const numericValue = Number(cleanValue);
+        const maximumValue = Number(field.dataset.maxValue || '100000');
+        if (!/^\d+(?:[.,]\d+)?$/.test(field.value) ||
+            !Number.isFinite(numericValue) ||
+            numericValue <= 0 ||
+            numericValue > maximumValue) {
             showFieldError(field, getValidationMessage('numericGreaterThanZero'));
             return false;
         }

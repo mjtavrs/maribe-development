@@ -197,6 +197,50 @@ body main form .field-hint .hint-icon {
   opacity: 0.8;
 }
 
+body main form .field-support {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+body main form .field-support .field-hint {
+  flex: 1;
+}
+
+body main form .character-counter {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--color-cinza-elegante);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  opacity: 0.75;
+  text-align: right;
+}
+
+body main form .character-counter.is-near-limit {
+  color: var(--color-vermelho-recife);
+  font-weight: 600;
+  opacity: 1;
+}
+
+body main form .character-counter.is-over-limit {
+  color: #d32f2f;
+  font-weight: 600;
+  opacity: 1;
+}
+
+@media screen and (max-width: 600px) {
+  body main form .field-support {
+    flex-wrap: wrap;
+  }
+
+  body main form .field-support .field-hint {
+    flex-basis: 100%;
+  }
+}
+
 /* Mensagens de erro em fieldsets */
 body main form fieldset .field-error {
   display: block;
