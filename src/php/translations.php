@@ -495,6 +495,7 @@ $allTranslations = [
                 'paymentMethod' => 'Qual a forma de pagamento escolhida?',
                 'paymentMethodPlaceholder' => 'À vista; Sinal + \'x\' parcelas...',
                 'paymentMethodExamples' => 'Exemplos: "Entrada de R$ 3.000 e o restante parcelado no cartão" ou "Parcelado no cartão".',
+                'privacy' => 'Eu concordo com o envio dos dados segundo a <a href=":privacyUrl">política de privacidade</a> da Maribe Arquitetura.',
                 'submit' => 'Enviar mensagem',
                 'dataExplanation' => 'Por que precisamos desses dados?',
                 'dataExplanationText' => 'Os dados de CPF, RG e endereço são necessários para o preenchimento correto do contrato e para a organização da gestão interna do escritório. Essas informações são essenciais para garantir a formalização adequada do acordo entre as partes.',
@@ -969,6 +970,7 @@ $allTranslations = [
                 'paymentMethod' => 'What is the chosen payment method?',
                 'paymentMethodPlaceholder' => 'Cash; Down payment + \'x\' installments...',
                 'paymentMethodExamples' => 'Examples: "Down payment of BRL 3,000 and the rest on card" or "Paid in installments on the card".',
+                'privacy' => 'I agree to the submission of data according to the <a href=":privacyUrl">privacy policy</a> of Maribe Arquitetura.',
                 'submit' => 'Send message',
                 'dataExplanation' => 'Why do we need this data?',
                 'dataExplanationText' => 'CPF, RG, and address data are necessary for the correct completion of the contract and for organizing the internal management of the office. This information is essential to ensure the proper formalization of the agreement between the parties.'
@@ -1468,6 +1470,7 @@ $allTranslations = [
                 'paymentMethod' => '¿Cuál es la forma de pago elegida?',
                 'paymentMethodPlaceholder' => 'Al contado; Anticipo + “x” cuotas...',
                 'paymentMethodExamples' => 'Por ejemplo: "Pago inicial de R$ 3.000 y el resto en tarjeta" o "En cuotas con tarjeta".',
+                'privacy' => 'Acepto el envío de datos de acuerdo con la <a href=":privacyUrl">política de privacidad</a> de Maribe Arquitetura.',
                 'submit' => 'Enviar mensaje',
                 'dataExplanation' => '¿Por qué necesitamos estos datos?',
                 'dataExplanationText' => 'Los datos de CPF, RG y dirección son necesarios para el correcto cumplimiento del contrato y para organizar la gestión interna del estudio. Esta información es esencial para garantizar la formalización adecuada del acuerdo entre las partes.'

@@ -30,6 +30,26 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/i18n.php';
 
 /**
+ * Retorna a URL pública de um asset com versão baseada na data de modificação.
+ *
+ * @param string $path Caminho do asset relativo à raiz pública
+ * @return string URL do asset com cache busting quando o arquivo existe
+ */
+function versionedAssetUrl($path)
+{
+    $relativePath = ltrim(str_replace('\\', '/', (string)$path), '/');
+    if ($relativePath === '' || preg_match('#(^|/)\.\.(/|$)#', $relativePath)) {
+        return '/';
+    }
+
+    $publicPath = '/' . $relativePath;
+    $filePath = dirname(__DIR__, 2) . str_replace('/', DIRECTORY_SEPARATOR, $publicPath);
+    $modifiedAt = is_file($filePath) ? filemtime($filePath) : false;
+
+    return $modifiedAt === false ? $publicPath : $publicPath . '?v=' . $modifiedAt;
+}
+
+/**
  * Sanitiza uma string para uso seguro em HTML
  * 
  * @param string $data Dados a serem sanitizados
@@ -86,6 +106,11 @@ function sanitizeForEmail($data)
 function validateEmail($email)
 {
     return !empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL);
+}
+
+function hasAcceptedPrivacyPolicy($privacyConsent)
+{
+    return is_string($privacyConsent) && $privacyConsent === 'on';
 }
 
 /**
@@ -585,15 +610,18 @@ function getBaseUrl()
  * 
  * @param array $errors Array de erros
  * @param string $field Campo específico (opcional, para erros de campo específico)
+ * @param string|null $formId Identificador do formulário de origem
  */
-function setFormErrors($errors, $field = null)
+function setFormErrors($errors, $field = null, $formId = null)
 {
     if (!is_array($errors)) {
         $errors = [$errors];
     }
 
-    if (!isset($_SESSION['form_errors'])) {
+    if (!isset($_SESSION['form_errors']) ||
+        ($formId !== null && ($_SESSION['form_errors']['form'] ?? null) !== $formId)) {
         $_SESSION['form_errors'] = [
+            'form' => $formId,
             'general' => [],
             'fields' => []
         ];
@@ -619,18 +647,23 @@ function setFormErrors($errors, $field = null)
 
 /**
  * Obtém erros da sessão e os remove
- * 
+ *
+ * @param string|null $formId Identificador esperado do formulário
  * @return array Array com 'general' (erros gerais) e 'fields' (erros por campo)
  */
-function getFormErrors()
+function getFormErrors($formId = null)
 {
     $errors = [
         'general' => [],
         'fields' => []
     ];
 
-    if (isset($_SESSION['form_errors'])) {
-        $errors = $_SESSION['form_errors'];
+    if (isset($_SESSION['form_errors']) &&
+        ($formId === null || ($_SESSION['form_errors']['form'] ?? null) === $formId)) {
+        $errors = [
+            'general' => $_SESSION['form_errors']['general'] ?? [],
+            'fields' => $_SESSION['form_errors']['fields'] ?? []
+        ];
         // Remove erros após ler (apenas uma vez)
         unset($_SESSION['form_errors']);
     }
@@ -640,12 +673,14 @@ function getFormErrors()
 
 /**
  * Verifica se há erros na sessão
- * 
+ *
+ * @param string|null $formId Identificador esperado do formulário
  * @return bool True se houver erros, False caso contrário
  */
-function hasFormErrors()
+function hasFormErrors($formId = null)
 {
     return isset($_SESSION['form_errors']) &&
+        ($formId === null || ($_SESSION['form_errors']['form'] ?? null) === $formId) &&
         (!empty($_SESSION['form_errors']['general']) ||
             !empty($_SESSION['form_errors']['fields']));
 }
@@ -696,11 +731,67 @@ function clearToast()
 }
 
 /**
- * Redireciona para uma página de sucesso ou erro
- * 
+ * Retorna o identificador e a página pública associados a um endpoint de formulário.
+ */
+function getFormRouteContext($scriptName = null)
+{
+    $scriptName = $scriptName ?? basename($_SERVER['PHP_SELF'] ?? '');
+    $formRoutes = [
+        'contactForm.php' => ['id' => 'contact', 'page' => 'contato'],
+        'budgetForm.php' => ['id' => 'budget', 'page' => 'orcamento'],
+        'contractForm.php' => ['id' => 'contract', 'page' => 'contrato'],
+        'finalBudgetForm.php' => ['id' => 'proposal', 'page' => 'proposta']
+    ];
+
+    return $formRoutes[$scriptName] ?? $formRoutes['contactForm.php'];
+}
+
+/**
+ * Remove o antigo parâmetro público de erro de uma URL.
+ */
+function removeLegacyErrorQuery($url)
+{
+    $queryPosition = strpos($url, '?');
+    if ($queryPosition === false) {
+        return $url;
+    }
+
+    $baseUrl = substr($url, 0, $queryPosition);
+    parse_str(substr($url, $queryPosition + 1), $queryParameters);
+    unset($queryParameters['error']);
+
+    $queryString = http_build_query($queryParameters);
+    return $queryString === '' ? $baseUrl : $baseUrl . '?' . $queryString;
+}
+
+/**
+ * Redireciona URLs antigas ou manipuladas para a versão limpa.
+ */
+function redirectWithoutLegacyErrorQuery()
+{
+    if (!array_key_exists('error', $_GET)) {
+        return;
+    }
+
+    $requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+    if ($requestUri === '' ||
+        $requestUri[0] !== '/' ||
+        substr($requestUri, 0, 2) === '//' ||
+        strpos($requestUri, '\\') !== false ||
+        preg_match('/[\r\n]/', $requestUri)) {
+        $requestUri = '/';
+    }
+
+    header('Location: ' . removeLegacyErrorQuery($requestUri), true, 302);
+    exit;
+}
+
+/**
+ * Redireciona para uma página de sucesso ou erro.
+ *
  * @param string $status 'success' ou 'error'
- * @param array $errors Array de erros (opcional)
- * @param array $fieldErrors Array de erros por campo (opcional, chave = nome do campo)
+ * @param array $errors Erros gerais
+ * @param array $fieldErrors Erros organizados por campo
  */
 function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = [])
 {
@@ -711,6 +802,9 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
 
     // Detecta o idioma atual para preservar no redirect
     $currentLang = function_exists('getCurrentLanguage') ? getCurrentLanguage() : 'pt';
+    $formContext = getFormRouteContext();
+    $formId = $formContext['id'];
+    $page = $formContext['page'];
 
     if ($status === 'success') {
         // Limpa qualquer erro anterior
@@ -731,7 +825,7 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
         $lang = $currentLang;
         if ($referer) {
             // Remove parâmetros de erro da URL se existirem
-            $referer = preg_replace('/[?&]error=\d+/', '', $referer);
+            $referer = removeLegacyErrorQuery($referer);
             
             // Tenta extrair o idioma do referer
             if (preg_match('/\/(pt|en|es)\//', $referer, $matches)) {
@@ -739,15 +833,6 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
             }
         }
         
-        $scriptName = basename($_SERVER['PHP_SELF']);
-        $pageMap = [
-            'contactForm.php' => 'contato',
-            'budgetForm.php' => 'orcamento',
-            'contractForm.php' => 'contrato',
-            'finalBudgetForm.php' => 'proposta'
-        ];
-        $page = $pageMap[$scriptName] ?? 'contato';
-
         // Se o referer não tem idioma na URL, força fallback seguro por página/idioma
         if ($referer && !preg_match('/\/(pt|en|es)\//', $referer)) {
             $referer = null;
@@ -757,9 +842,11 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
         header("Location: $safeRedirect");
         exit;
     } else {
+        clearFormErrors();
+
         // Em caso de erro, armazena erros na sessão
         if (!empty($errors)) {
-            setFormErrors($errors);
+            setFormErrors($errors, null, $formId);
         }
 
         // Armazena erros de campos específicos
@@ -767,9 +854,9 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
             foreach ($fieldErrors as $field => $fieldError) {
                 // Se for string, converte para array
                 if (is_string($fieldError)) {
-                    setFormErrors([$fieldError], $field);
+                    setFormErrors([$fieldError], $field, $formId);
                 } else if (is_array($fieldError)) {
-                    setFormErrors($fieldError, $field);
+                    setFormErrors($fieldError, $field, $formId);
                 }
             }
         }
@@ -780,7 +867,7 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
 
         if ($referer) {
             // Remove query string de erro anterior se existir
-            $referer = preg_replace('/[?&]error=\d+/', '', $referer);
+            $referer = removeLegacyErrorQuery($referer);
         }
 
         // Define toast de erro na sessão (usa traduções se disponível)
@@ -788,18 +875,8 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
         $errorMessage = !empty($errors) ? $errors[0] : (function_exists('t') ? t('toast.error.message') : 'Ocorreu um erro ao enviar sua mensagem. Por favor, tente novamente.');
         setToast('error', $errorMessage, $errorTitle);
 
-        $scriptName = basename($_SERVER['PHP_SELF']);
-        $pageMap = [
-            'contactForm.php' => 'contato',
-            'budgetForm.php' => 'orcamento',
-            'contractForm.php' => 'contrato',
-            'finalBudgetForm.php' => 'proposta'
-        ];
-        $page = $pageMap[$scriptName] ?? 'contato';
-
         $safeRedirect = getSafeRedirectUrl($referer, $page, $currentLang);
-        $separator = strpos($safeRedirect, '?') !== false ? '&' : '?';
-        header("Location: {$safeRedirect}{$separator}error=1");
+        header("Location: $safeRedirect");
         exit;
     }
 }

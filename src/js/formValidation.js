@@ -16,7 +16,8 @@ const validationMessages = {
     maxLength: 'Este campo deve ter no máximo :max caracteres.',
     numericGreaterThanZero: 'Por favor, insira um valor numérico válido maior que zero.',
     selectOption: 'Por favor, selecione uma opção.',
-    submitGenericError: 'Houve um erro ao enviar o formulário. Por favor, tente novamente.'
+    submitGenericError: 'Houve um erro ao enviar o formulário. Por favor, tente novamente.',
+    toastErrorTitle: 'Erro!'
 };
 
 function getValidationMessage(key, params = {}) {
@@ -222,7 +223,7 @@ function handleFormSubmit(event) {
     
     if (!isValid) {
         event.preventDefault();
-        showFormError(form, getValidationMessage('formError'));
+        showErrorToast(getValidationMessage('formError'));
     }
 }
 
@@ -574,6 +575,7 @@ function maskRG(value) {
 function showFieldError(field, message) {
     // Adiciona classe de erro ao campo
     field.classList.add('error');
+    field.setAttribute('aria-invalid', 'true');
     
     // Remove mensagem de erro anterior, se existir
     const label = field.closest('label');
@@ -624,6 +626,7 @@ function showFieldError(field, message) {
  */
 function clearFieldError(field) {
     field.classList.remove('error');
+    field.removeAttribute('aria-invalid');
     const label = field.closest('label');
     const fieldContainer = field.closest('.form-field') || field.closest('.floating-label-wrapper')?.parentElement;
     let errorElement = label?.querySelector('.field-error') || (fieldContainer ? fieldContainer.querySelector('.field-error') : null) || field.parentElement.querySelector('.field-error');
@@ -633,123 +636,108 @@ function clearFieldError(field) {
 }
 
 /**
- * Exibe erro geral no formulário
- * @param {HTMLFormElement} form - Formulário que possui erro
+ * Exibe um erro geral no sistema de toast.
  * @param {string} message - Mensagem de erro
  */
-function showFormError(form, message) {
-    // Remove erro anterior, se existir
-    const existingError = form.querySelector('.form-error');
-    if (existingError) {
-        existingError.remove();
+function showErrorToast(message) {
+    const activeErrorToast = document.querySelector('#toastContainer .toast-error:not(.toast-hide)');
+    if (activeErrorToast) {
+        return;
     }
-    
-    // Cria elemento de erro
-    const errorElement = document.createElement('div');
-    errorElement.className = 'form-error';
-    errorElement.textContent = message;
-    errorElement.setAttribute('role', 'alert');
-    errorElement.setAttribute('aria-live', 'polite');
-    
-    // Insere no início do formulário
-    form.insertBefore(errorElement, form.firstChild);
-    
-    // Rola até o erro
-    errorElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    document.dispatchEvent(new CustomEvent('showToast', {
+        detail: {
+            type: 'error',
+            message,
+            duration: 6000,
+            title: getValidationMessage('toastErrorTitle')
+        }
+    }));
 }
 
 /**
- * Verifica se há erro na URL (query string ?error=1) e busca erros do backend
+ * Busca erros pendentes do backend para o formulário atual.
  */
-export async function checkUrlError() {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('error') === '1') {
-        const form = document.querySelector('form[action*="php"]');
-        if (!form) {
-            return;
+export async function loadServerErrors() {
+    const validationState = window.formValidationState || {};
+    if (!validationState.hasServerErrors || typeof validationState.formId !== 'string') {
+        return;
+    }
+
+    const form = document.querySelector('form[action*="php"]');
+    if (!form) {
+        return;
+    }
+
+    try {
+        const formId = encodeURIComponent(validationState.formId);
+        const response = await fetch(`/src/php/get-errors.php?form=${formId}`, {
+            cache: 'no-store',
+            headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) {
+            throw new Error('Erro ao buscar erros');
         }
 
-        try {
-            // Busca erros do backend
-            const response = await fetch('src/php/get-errors.php');
-            if (!response.ok) {
-                throw new Error('Erro ao buscar erros');
-            }
+        const errors = await response.json();
 
-            const errors = await response.json();
+        if (errors.general && errors.general.length > 0) {
+            showErrorToast(errors.general[0]);
+        }
 
-            // Exibe erros gerais
-            if (errors.general && errors.general.length > 0) {
-                errors.general.forEach(error => {
-                    showFormError(form, error);
-                });
-            }
+        if (errors.fields && Object.keys(errors.fields).length > 0) {
+            Object.keys(errors.fields).forEach(fieldName => {
+                const field = form.querySelector(`[name="${fieldName}"]`);
+                if (!field) {
+                    return;
+                }
 
-            // Exibe erros de campos específicos
-            if (errors.fields && Object.keys(errors.fields).length > 0) {
-                Object.keys(errors.fields).forEach(fieldName => {
-                    const field = form.querySelector(`[name="${fieldName}"]`);
-                    if (field) {
-                        const fieldErrors = errors.fields[fieldName];
-                        const errorMessage = Array.isArray(fieldErrors) && fieldErrors.length > 0 
-                            ? fieldErrors[0] 
-                            : (typeof fieldErrors === 'string' ? fieldErrors : '');
-                        
-                        if (errorMessage) {
-                            // Se o campo é radio ou checkbox dentro de um fieldset, exibe o erro no fieldset
-                            if ((field.type === 'radio' || field.type === 'checkbox') && field.closest('fieldset')) {
-                                const fieldset = field.closest('fieldset');
-                                const existingError = fieldset.querySelector('.field-error');
-                                if (existingError) {
-                                    existingError.remove();
-                                }
-                                
-                                const errorElement = document.createElement('span');
-                                errorElement.className = 'field-error';
-                                errorElement.textContent = errorMessage;
-                                errorElement.setAttribute('role', 'alert');
-                                errorElement.setAttribute('aria-live', 'polite');
-                                
-                                // Insere após a legend
-                                const legend = fieldset.querySelector('legend');
-                                if (legend) {
-                                    legend.parentNode.insertBefore(errorElement, legend.nextSibling);
-                                } else {
-                                    fieldset.insertBefore(errorElement, fieldset.firstChild);
-                                }
-                                
-                                // Adiciona classe de erro aos campos do fieldset
-                                fieldset.querySelectorAll(`[name="${fieldName}"]`).forEach(f => {
-                                    f.classList.add('error');
-                                });
-                            } else {
-                                // Para outros campos, usa a função showFieldError
-                                showFieldError(field, errorMessage);
-                            }
-                        }
+                const fieldErrors = errors.fields[fieldName];
+                const errorMessage = Array.isArray(fieldErrors) && fieldErrors.length > 0
+                    ? fieldErrors[0]
+                    : (typeof fieldErrors === 'string' ? fieldErrors : '');
+
+                if (!errorMessage) {
+                    return;
+                }
+
+                if ((field.type === 'radio' || field.type === 'checkbox') && field.closest('fieldset')) {
+                    const fieldset = field.closest('fieldset');
+                    const existingError = fieldset.querySelector('.field-error');
+                    if (existingError) {
+                        existingError.remove();
                     }
-                });
-            }
 
-            // Se não houver erros específicos, exibe mensagem genérica
-            if ((!errors.general || errors.general.length === 0) &&
-                (!errors.fields || Object.keys(errors.fields).length === 0)) {
-                showFormError(form, getValidationMessage('submitGenericError'));
-            }
-        } catch (error) {
-            console.error('Erro ao buscar erros do backend:', error);
-            // Em caso de erro, exibe mensagem genérica
-            const form = document.querySelector('form[action*="php"]');
-            if (form) {
-                showFormError(form, getValidationMessage('submitGenericError'));
-            }
+                    const errorElement = document.createElement('span');
+                    errorElement.className = 'field-error';
+                    errorElement.textContent = errorMessage;
+                    errorElement.setAttribute('role', 'alert');
+                    errorElement.setAttribute('aria-live', 'polite');
+
+                    const legend = fieldset.querySelector('legend');
+                    if (legend) {
+                        legend.parentNode.insertBefore(errorElement, legend.nextSibling);
+                    } else {
+                        fieldset.insertBefore(errorElement, fieldset.firstChild);
+                    }
+
+                    fieldset.querySelectorAll(`[name="${fieldName}"]`).forEach(fieldsetField => {
+                        fieldsetField.classList.add('error');
+                        fieldsetField.setAttribute('aria-invalid', 'true');
+                    });
+                } else {
+                    showFieldError(field, errorMessage);
+                }
+            });
         }
+    } catch {
+        showErrorToast(getValidationMessage('submitGenericError'));
     }
 }
 
 // Inicializa quando o DOM estiver pronto
 document.addEventListener('DOMContentLoaded', () => {
     initFormValidation();
-    checkUrlError();
+    loadServerErrors();
 });
 

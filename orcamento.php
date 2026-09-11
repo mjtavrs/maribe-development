@@ -1,6 +1,7 @@
 <?php
 // Inicia sessão ANTES de qualquer output
 require_once __DIR__ . '/src/php/functions.php';
+redirectWithoutLegacyErrorQuery();
 
 // Detecta e define o idioma
 $currentLang = getCurrentLanguage();
@@ -8,6 +9,8 @@ $langAttribute = $currentLang === 'pt' ? 'pt-br' : ($currentLang === 'en' ? 'en-
 
 // Define a página atual para o header
 $currentPage = 'orcamento';
+$formId = 'budget';
+$hasServerErrors = hasFormErrors($formId);
 $turnstileEnabled = isTurnstileEnabled();
 $turnstileSiteKey = getTurnstileSiteKey();
 ?>
@@ -52,7 +55,7 @@ $turnstileSiteKey = getTurnstileSiteKey();
     <link rel="stylesheet" href="/styles/shared/pageInfo.css" />
     <link rel="stylesheet" href="/styles/shared/separator.css" />
     <link rel="stylesheet" href="/styles/shared/cookiePopup.css" />
-    <link rel="stylesheet" href="/styles/shared/forms.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/forms.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/toast.css" />
     <link rel="stylesheet" href="/styles/shared/scrollToTop.css" />
     <link rel="stylesheet" href="/styles/shared/accessibilityWidget.css" />
@@ -60,6 +63,10 @@ $turnstileSiteKey = getTurnstileSiteKey();
 
     <!-- Scripts -->
     <script>
+        window.formValidationState = <?php echo json_encode([
+            'formId' => $formId,
+            'hasServerErrors' => $hasServerErrors
+        ], JSON_UNESCAPED_SLASHES); ?>;
         window.validationTranslations = <?php echo json_encode([
             'required' => t('validation.required'),
             'email' => t('validation.email'),
@@ -73,12 +80,13 @@ $turnstileSiteKey = getTurnstileSiteKey();
             'maxLength' => t('validation.maxLength'),
             'numericGreaterThanZero' => t('validation.numericGreaterThanZero'),
             'selectOption' => t('validation.selectOption'),
-            'submitGenericError' => t('validation.submitGenericError')
+            'submitGenericError' => t('validation.submitGenericError'),
+            'toastErrorTitle' => t('toast.error.title')
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
     </script>
-    <script type="module" src="/src/js/formValidation.js"></script>
+    <script type="module" src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/formValidation.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="/src/js/cookiePopup.js"></script>
-    <script src="/src/js/toast.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/toast.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="/src/js/floatingLabel.js"></script>
     <script src="/src/js/languageSelector.js"></script>
     <?php if ($turnstileEnabled && !empty($turnstileSiteKey)): ?>
@@ -208,13 +216,15 @@ $turnstileSiteKey = getTurnstileSiteKey();
                         </div>
                     </div>
                 </div>
-                <label for="privacy" id="privacyLabel">
-                    <input type="checkbox" name="privacy" id="privacy" required aria-required="true">
-                    <span><?php
-                            $privacyUrl = url('politica-de-privacidade', $currentLang);
-                            echo t('budget.form.privacy', ['privacyUrl' => $privacyUrl]);
-                            ?></span>
-                </label>
+                <div class="form-field privacy-field">
+                    <label for="privacy" id="privacyLabel">
+                        <input type="checkbox" name="privacy" id="privacy" required aria-required="true">
+                        <span><?php
+                                $privacyUrl = url('politica-de-privacidade', $currentLang);
+                                echo t('budget.form.privacy', ['privacyUrl' => $privacyUrl]);
+                                ?></span>
+                    </label>
+                </div>
                 <?php if ($turnstileEnabled && !empty($turnstileSiteKey)): ?>
                 <div class="cf-turnstile"
                     data-sitekey="<?php echo htmlspecialchars($turnstileSiteKey, ENT_QUOTES, 'UTF-8'); ?>"

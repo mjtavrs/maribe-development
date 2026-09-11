@@ -113,6 +113,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $paymentMethod = sanitizeForEmail($_POST["paymentMethod"]);
     }
 
+    if (!hasAcceptedPrivacyPolicy($_POST["privacy"] ?? null)) {
+        $errosPorCampo["privacy"] = t('validation.privacy');
+    }
+
     // Se houver erros, redireciona de volta ao formulário
     if (!empty($errosPorCampo)) {
         redirectWithStatus('error', $erros, $errosPorCampo);

@@ -15,7 +15,7 @@ class ToastManager {
         
         // Escuta eventos de toast customizados
         document.addEventListener('showToast', (e) => {
-            this.show(e.detail.type, e.detail.message, e.detail.duration);
+            this.show(e.detail.type, e.detail.message, e.detail.duration, e.detail.title);
         });
     }
     
@@ -335,8 +335,8 @@ document.addEventListener('DOMContentLoaded', () => {
     toastManager = new ToastManager();
     
     // Expõe globalmente para uso fácil
-    window.showToast = (type, message, duration) => {
-        toastManager.show(type, message, duration);
+    window.showToast = (type, message, duration, title) => {
+        toastManager.show(type, message, duration, title);
     };
     
     // Fecha todos os toasts com ESC

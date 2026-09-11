@@ -219,18 +219,6 @@ body main form fieldset input[type="checkbox"].error:focus {
   outline: 2px solid rgba(211, 47, 47, 0.5);
 }
 
-/* Mensagem de erro geral do formulário */
-body main form .form-error {
-  background-color: rgba(211, 47, 47, 0.1);
-  border: 1px solid #d32f2f;
-  border-radius: 5px;
-  color: #d32f2f;
-  padding: 15px;
-  margin-bottom: 20px;
-  font-weight: 500;
-  font-size: 1rem;
-}
-
 body main form fieldset {
   display: flex;
   flex-direction: column;
@@ -551,6 +539,21 @@ body main form #privacyLabel input[type="checkbox"]:checked::after {
 body main form #privacyLabel input[type="checkbox"]:focus {
   outline: 2px solid var(--color-vermelho-recife);
   outline-offset: 2px;
+}
+
+body main form #privacyLabel input[type="checkbox"].error {
+  border: 2px solid #d32f2f;
+  outline: 2px solid rgba(211, 47, 47, 0.45);
+  outline-offset: 2px;
+  background-color: rgba(211, 47, 47, 0.08);
+}
+
+body main form #privacyLabel input[type="checkbox"].error:focus {
+  outline-color: #d32f2f;
+}
+
+body main form .privacy-field .field-error {
+  margin-left: 28px;
 }
 
 body main form #privacyLabel span {

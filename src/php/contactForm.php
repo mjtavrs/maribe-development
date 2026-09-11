@@ -125,9 +125,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 
-    // Validação de privacidade (checkbox)
-    if (empty($_POST["privacy"])) {
-        $errosPorCampo["privacy"] = "Você deve concordar com a política de privacidade.";
+    if (!hasAcceptedPrivacyPolicy($_POST["privacy"] ?? null)) {
+        $errosPorCampo["privacy"] = t('validation.privacy');
     }
 
     // Se houver erros, redireciona de volta ao formulário
