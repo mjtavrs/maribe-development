@@ -31,6 +31,10 @@ if (session_status() === PHP_SESSION_NONE) {
 // Carrega sistema de internacionalização
 require_once __DIR__ . '/i18n.php';
 require_once __DIR__ . '/formValidationRules.php';
+require_once __DIR__ . '/mailConfig.php';
+require_once __DIR__ . '/emailTemplates.php';
+require_once __DIR__ . '/mailTransport.php';
+require_once __DIR__ . '/formEmailService.php';
 
 /**
  * Retorna a URL pública de um asset com versão baseada na data de modificação.
@@ -736,51 +740,6 @@ function redirectWithStatus($status = 'success', $errors = [], $fieldErrors = []
         header("Location: $safeRedirect");
         exit;
     }
-}
-
-/**
- * Envia email de formulário
- * 
- * @param string $to Email destinatário
- * @param string $subject Assunto do email
- * @param string $message Mensagem HTML do email
- * @param string $fromEmail Email do remetente
- * @return bool True se enviado com sucesso, False caso contrário
- */
-function sendEmail($to, $subject, $message, $fromEmail)
-{
-    // Valida o e-mail de destino
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
-        error_log("Email inválido: $to");
-        return false;
-    }
-
-    // Valida o e-mail do remetente
-    if (!filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
-        error_log("Email do remetente inválido: $fromEmail");
-        return false;
-    }
-
-    // Prepara o assunto com encoding correto para caracteres especiais
-    $subjectEncoded = '=?UTF-8?B?' . base64_encode($subject) . '?=';
-
-    // Prepara headers otimizados
-    $headers = "MIME-Version: 1.0" . "\r\n";
-    $headers .= "Content-type: text/html; charset=UTF-8" . "\r\n";
-    $headers .= "From: Maribe Arquitetura <noreply@maribe.arq.br>" . "\r\n";
-    $headers .= "Reply-To: $fromEmail" . "\r\n";
-    $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-
-    // Tenta enviar o email
-    $result = @mail($to, $subjectEncoded, $message, $headers);
-
-    // Log para debug (visível nos logs do servidor)
-    if (!$result) {
-        $error = error_get_last();
-        error_log("Erro ao enviar email para $to: " . ($error ? $error['message'] : 'Erro desconhecido'));
-    }
-
-    return $result;
 }
 
 /**

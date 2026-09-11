@@ -56,6 +56,7 @@ function getFormValidationRules()
         'proposal' => [
             'fields' => [
                 'name' => 100,
+                'email' => 254,
                 'address' => 250,
                 'maisImportanteNoOrcamento' => 300,
                 'apartamentoCompletoOuAlgunsAmbientes' => 200,
@@ -68,7 +69,7 @@ function getFormValidationRules()
             ],
             'allowedPostFields' => [
                 'csrf_token', 'lang', 'website', 'cf-turnstile-response',
-                'name', 'address', 'maisImportanteNoOrcamento', 'imovelTemPlantaOuNao',
+                'name', 'email', 'address', 'maisImportanteNoOrcamento', 'imovelTemPlantaOuNao',
                 'apartamentoCompletoOuAlgunsAmbientes', 'quantasPessoasResidemEIdades',
                 'tamanhoEmMetrosQuadrados', 'haveraDemolicaoOuConstrucaoDeParedes',
                 'vaiModificarEletrica', 'vaiModificarGesso',

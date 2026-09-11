@@ -91,19 +91,27 @@ O arquivo privado `maribe-config.php` deve ser criado manualmente um nível acim
 
 ## ⚠️ IMPORTANTE ANTES DO DEPLOY
 
-### 1. Verificar E-mail de Destino
-✅ Verifique se o e-mail nos formulários está correto:
-- `src/php/contactForm.php` → linha com `$to = `
-- `src/php/budgetForm.php` → linha com `$to = `
-- `src/php/contractForm.php` → linha com `$to = `
-- `src/php/finalBudgetForm.php` → linha com `$to = `
+### 1. Configurar o SMTP privado
+✅ No arquivo `maribe-config.php`, fora de `public_html`, configure:
 
-**Atualmente configurado para testes:** `mjtdes.md@gmail.com`
+```php
+'MAIL_SMTP_HOST' => 'smtp.hostinger.com',
+'MAIL_SMTP_PORT' => '465',
+'MAIL_SMTP_ENCRYPTION' => 'ssl',
+'MAIL_SMTP_TIMEOUT_SECONDS' => '10',
+'MAIL_SMTP_USERNAME' => 'no-reply@maribe.arq.br',
+'MAIL_SMTP_PASSWORD' => 'senha-real-da-caixa-postal',
+'MAIL_FROM_NAME' => 'Maribe Arquitetura',
+'MAIL_INTERNAL_RECIPIENT' => 'maribe.arquitetura@gmail.com',
+'MAIL_REPLY_TO' => 'contato@maribe.arq.br',
+```
+
+Nunca coloque a senha no repositório, no arquivo de exemplo ou dentro de `public_html`.
 
 ### 2. Verificar .htaccess
 ✅ Certifique-se de que o arquivo `.htaccess` está na raiz do projeto
 
-### 3. Configurar o Turnstile fora de public_html
+### 3. Configurar dados privados fora de public_html
 
 ✅ Rotacione a chave secreta no painel do Cloudflare e crie o arquivo privado antes de enviar o novo `.htaccess`:
 
@@ -113,7 +121,7 @@ diretorio-do-dominio/
 └── public_html/
 ```
 
-Use `maribe-config.example.php` como referência. O arquivo real deve conter a chave pública e a nova chave secreta e, de preferência, usar permissão `600`.
+Use `maribe-config.example.php` como referência. O arquivo real deve conter as chaves do Turnstile, o segredo do limitador e as credenciais SMTP e, de preferência, usar permissão `600`.
 
 ### 4. Estrutura Final no Servidor
 ```
@@ -191,7 +199,8 @@ public_html/
 - [ ] `maribe-config.php` foi criado fora de `public_html`
 - [ ] `maribe-config.php` não está no repositório nem no upload público
 - [ ] Todos os diretórios `assets/`, `includes/`, `src/`, `styles/` estão completos
-- [ ] E-mail de destino nos formulários está configurado corretamente
+- [ ] A conta `no-reply@maribe.arq.br` está ativa e a senha SMTP está correta
+- [ ] O destinatário interno e o endereço de resposta estão configurados no arquivo privado
 - [ ] Nenhum arquivo de desenvolvimento local está incluído (router.php, scripts .bat/.ps1/.sh)
 - [ ] Nenhum arquivo de documentação local está incluído (DEV.md, SOLUCAO-ERROS.md, etc.)
 - [ ] Arquivo `404.php` existe (não `404.shtml`)
@@ -206,7 +215,7 @@ public_html/
    - `/en/about`
    - `/es/sobre`
 3. **Página 404**: Acesse uma URL inexistente
-4. **Formulários**: Teste envio de mensagens (verificar se chegam no e-mail configurado)
+4. **Formulários**: Teste os quatro formulários e confirme o recebimento interno e a resposta automática
 5. **Seletor de idioma**: Mude entre PT, EN, ES
 6. **Assets**: Verifique se imagens, fontes e CSS carregam
 7. **Projetos**: Teste a página de projetos e visualização individual
@@ -218,6 +227,7 @@ public_html/
 1. **Versão PHP**: Configure para PHP 7.4+ (recomendado: PHP 8.0+)
 2. **Extensões PHP**: Certifique-se de que estão habilitadas:
    - `session` (essencial)
+   - `openssl` (essencial para o SMTP seguro)
    - `mbstring` (recomendado)
    - `json` (geralmente já vem)
 3. **mod_rewrite**: Deve estar habilitado (geralmente já está na Hostinger)
@@ -227,5 +237,5 @@ public_html/
 
 ---
 
-**Última atualização**: Janeiro 2025
+**Última atualização**: Setembro 2026
 

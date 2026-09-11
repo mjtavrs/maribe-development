@@ -246,6 +246,42 @@ function t($key, $params = [])
 }
 
 /**
+ * Traduz uma chave usando explicitamente um dos idiomas suportados.
+ *
+ * @param string $lang Código do idioma
+ * @param string $key Chave da tradução
+ * @param array $params Parâmetros para substituição
+ * @return string|array
+ */
+function translateForLanguage($lang, $key, $params = [])
+{
+    $selectedLanguage = in_array($lang, SUPPORTED_LANGUAGES, true) ? $lang : DEFAULT_LANGUAGE;
+    $translations = loadTranslations($selectedLanguage);
+    $keys = explode('.', $key);
+    $value = $translations;
+
+    foreach ($keys as $translationKey) {
+        if (!is_array($value) || !array_key_exists($translationKey, $value)) {
+            if ($selectedLanguage !== DEFAULT_LANGUAGE) {
+                return translateForLanguage(DEFAULT_LANGUAGE, $key, $params);
+            }
+
+            return $key;
+        }
+
+        $value = $value[$translationKey];
+    }
+
+    if (is_string($value)) {
+        foreach ($params as $paramKey => $paramValue) {
+            $value = str_replace(':' . $paramKey, (string)$paramValue, $value);
+        }
+    }
+
+    return is_string($value) || is_array($value) ? $value : $key;
+}
+
+/**
  * Carrega as traduções de um idioma
  * 
  * @param string $lang Código do idioma
@@ -253,26 +289,15 @@ function t($key, $params = [])
  */
 function loadTranslations($lang)
 {
-    static $loadedTranslations = [];
+    static $allLoadedTranslations;
 
-    // Se já foi carregado, retorna do cache
-    if (isset($loadedTranslations[$lang])) {
-        return $loadedTranslations[$lang];
+    if ($allLoadedTranslations === null) {
+        $translationsFile = __DIR__ . '/translations.php';
+        $loadedTranslations = is_file($translationsFile) ? require $translationsFile : [];
+        $allLoadedTranslations = is_array($loadedTranslations) ? $loadedTranslations : [];
     }
 
-    // Carrega do arquivo de traduções
-    $translationsFile = __DIR__ . '/translations.php';
-    if (file_exists($translationsFile)) {
-        require_once $translationsFile;
-
-        if (isset($allTranslations[$lang])) {
-            $loadedTranslations[$lang] = $allTranslations[$lang];
-            return $loadedTranslations[$lang];
-        }
-    }
-
-    // Se não encontrar, retorna array vazio
-    return [];
+    return $allLoadedTranslations[$lang] ?? [];
 }
 
 /**

@@ -120,6 +120,22 @@ $allTranslations = [
             'submitGenericError' => 'Houve um erro ao enviar o formulário. Por favor, tente novamente.'
         ],
 
+        'email' => [
+            'confirmation' => [
+                'subject' => 'Recebemos sua mensagem',
+                'preheader' => 'Recebemos seu contato. Responderemos em breve!',
+                'greeting' => 'Olá, :firstName!',
+                'greetingFallback' => 'Olá!',
+                'body' => [
+                    'Obrigada por entrar em contato com a Maribe. É um prazer receber sua mensagem.',
+                    'Faremos o possível para responder sua mensagem o mais breve possível.'
+                ],
+                'closing' => 'Até logo,',
+                'signature' => 'Maribe Arquitetura.',
+                'footer' => 'Este é um e-mail automático de confirmação de recebimento.'
+            ]
+        ],
+
         // Página de Orçamento
         'budget' => [
             'title' => 'vamos começar o seu projeto juntos!',
@@ -449,6 +465,8 @@ $allTranslations = [
             'form' => [
                 'name' => 'Nome completo',
                 'namePlaceholder' => 'Digite seu nome aqui',
+                'email' => 'E-mail',
+                'emailPlaceholder' => 'email@email.com',
                 'address' => 'Endereço do imóvel',
                 'addressPlaceholder' => 'Ex.: Rua/Av. X, 123, Bairro, Cidade/Estado',
                 'mostImportant' => 'O que é mais importante para você nesse processo de orçamento de projeto?',
@@ -618,6 +636,22 @@ $allTranslations = [
             'numericGreaterThanZero' => 'Please enter a valid numeric value greater than zero.',
             'selectOption' => 'Please select an option.',
             'submitGenericError' => 'There was an error submitting the form. Please try again.'
+        ],
+
+        'email' => [
+            'confirmation' => [
+                'subject' => 'We received your message',
+                'preheader' => 'We received your message. We will reply soon!',
+                'greeting' => 'Hello, :firstName!',
+                'greetingFallback' => 'Hello!',
+                'body' => [
+                    'Thank you for getting in touch with Maribe. It is a pleasure to receive your message.',
+                    'We will do our best to reply to your message as soon as possible.'
+                ],
+                'closing' => 'See you soon,',
+                'signature' => 'Maribe Arquitetura.',
+                'footer' => 'This is an automatic receipt confirmation email.'
+            ]
         ],
 
         // Página de Orçamento
@@ -925,6 +959,8 @@ $allTranslations = [
             'form' => [
                 'name' => 'Full name',
                 'namePlaceholder' => 'Enter your name here',
+                'email' => 'E-mail',
+                'emailPlaceholder' => 'email@email.com',
                 'address' => 'Property address',
                 'addressPlaceholder' => 'E.g.: Street/Av. X, 123, Neighborhood, City/State',
                 'mostImportant' => 'What is most important to you in this project budget process?',
@@ -1094,6 +1130,22 @@ $allTranslations = [
             'numericGreaterThanZero' => 'Por favor, introduce un valor numérico válido mayor que cero.',
             'selectOption' => 'Por favor, selecciona una opción.',
             'submitGenericError' => 'Hubo un error al enviar el formulario. Por favor, inténtalo de nuevo.'
+        ],
+
+        'email' => [
+            'confirmation' => [
+                'subject' => 'Recibimos tu mensaje',
+                'preheader' => 'Recibimos tu mensaje. ¡Responderemos pronto!',
+                'greeting' => '¡Hola, :firstName!',
+                'greetingFallback' => '¡Hola!',
+                'body' => [
+                    'Gracias por ponerte en contacto con Maribe. Es un placer recibir tu mensaje.',
+                    'Haremos todo lo posible por responder a tu mensaje lo antes posible.'
+                ],
+                'closing' => 'Hasta pronto,',
+                'signature' => 'Maribe Arquitetura.',
+                'footer' => 'Este es un correo electrónico automático de confirmación de recepción.'
+            ]
         ],
 
         // Página de Presupuesto
@@ -1426,6 +1478,8 @@ $allTranslations = [
             'form' => [
                 'name' => 'Nombre completo',
                 'namePlaceholder' => 'Escribe tu nombre aquí',
+                'email' => 'E-mail',
+                'emailPlaceholder' => 'email@email.com',
                 'address' => 'Dirección de la propiedad',
                 'addressPlaceholder' => 'Ej.: Calle/Av. X, 123, Barrio, Ciudad/Estado',
                 'mostImportant' => '¿Qué es lo más importante para ti en este proceso de presupuesto del proyecto?',
@@ -1489,3 +1543,5 @@ $allTranslations = [
         ]
     ]
 ];
+
+return $allTranslations;

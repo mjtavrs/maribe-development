@@ -15,6 +15,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     $csrfToken = getPostString('csrf_token');
     $name = getPostString('name');
+    $emailAddress = getPostString('email');
     $address = getPostString('address');
     $budgetPriority = getPostString('maisImportanteNoOrcamento');
     $hasBlueprint = getPostString('imovelTemPlantaOuNao');
@@ -76,6 +77,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         } elseif (getCountedTextLength($name) > $nameLimit) {
             $errosPorCampo["name"] = t('validation.maxLength', ['max' => $nameLimit]);
         }
+    }
+
+    // Validação e sanitização do email
+    $emailLimit = getFormFieldMaxLength($formId, 'email');
+    if (trim($emailAddress) === '') {
+        $errosPorCampo["email"] = "Por favor, digite seu e-mail.";
+    } elseif (getCountedTextLength($emailAddress) > $emailLimit) {
+        $errosPorCampo["email"] = t('validation.maxLength', ['max' => $emailLimit]);
+    } elseif (!validateEmail($emailAddress)) {
+        $errosPorCampo["email"] = "Formato de e-mail inválido.";
+    } else {
+        $email = sanitizeInput($emailAddress);
     }
 
     // Validação e sanitização do endereço
@@ -205,11 +218,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Prepara o email
     $hora_envio = date("d/m/Y \à\s H:i:s");
-    $to = "maribe.arquitetura@gmail.com";
     $email_subject = "Formulário de Proposta preenchido";
-
-    // Usa um email padrão já que este formulário não coleta email
-    $email_from = 'noreply@maribe.arq.br';
 
     $mensagem_email = "
     <!DOCTYPE html>
@@ -237,6 +246,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     <tr>
                                         <td style='padding: 10px 0; border-bottom: 1px solid #e0e0e0;'>
                                             <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>nome:</strong> <span style='color: #3c3c3b;'>$nome</span></p>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style='padding: 10px 0; border-bottom: 1px solid #e0e0e0;'>
+                                            <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>e-mail:</strong> <span style='color: #3c3c3b;'>$email</span></p>
                                         </td>
                                     </tr>
                                     <tr>
@@ -322,8 +336,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </html>
     ";
 
-    // Envia o email
-    if (sendEmail($to, $email_subject, $mensagem_email, $email_from)) {
+    $delivery = deliverFormEmails(
+        ['subject' => $email_subject, 'html' => $mensagem_email],
+        $name,
+        trim($emailAddress),
+        getSubmittedFormLanguage()
+    );
+
+    if ($delivery['internalSent']) {
         redirectWithStatus('success');
     } else {
         $erros[] = 'Erro ao enviar a mensagem. Por favor, tente novamente mais tarde.';

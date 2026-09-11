@@ -1,97 +1,59 @@
-# 🔍 Troubleshooting: E-mails não estão chegando
+# Troubleshooting: envio de e-mails
 
-## Problema
-O formulário é enviado com sucesso (sem erro 403), mas os e-mails não chegam na caixa de entrada.
+Os formulários usam SMTP autenticado da Hostinger com a conta `no-reply@maribe.arq.br`. O envio antigo pela função `mail()` do PHP não é utilizado.
 
-## Possíveis Causas e Soluções
+## Fluxo esperado
 
-### 1. ✅ Verificar pasta de SPAM
-**Ação imediata:** Verifique a pasta de SPAM/Lixo Eletrônico do Gmail (`mjtdes.md@gmail.com`)
+1. A Maribe recebe a mensagem interna em `maribe.arquitetura@gmail.com`.
+2. Somente após esse envio ser aceito pelo SMTP, o visitante recebe a confirmação automática.
+3. Se apenas a confirmação falhar, o formulário continua mostrando sucesso, pois a solicitação chegou à Maribe.
+4. Ao responder a uma mensagem interna, a resposta vai para o visitante. Ao responder à confirmação, ela vai para `contato@maribe.arq.br`.
 
-Os e-mails podem estar sendo filtrados como spam pelos seguintes motivos:
-- Servidor compartilhado (Hostinger)
-- Headers de e-mail não otimizados
-- Domínio não verificado
+## Verificações no arquivo privado
 
-### 2. ⚙️ Configuração do Servidor (Hostinger)
+O arquivo `maribe-config.php` deve ficar um nível acima de `public_html` e conter:
 
-A função `mail()` do PHP na Hostinger pode ter limitações:
-
-#### Verificar se o envio de e-mail está habilitado:
-1. Acesse o painel da Hostinger
-2. Vá em **Configurações PHP** ou **PHP Settings**
-3. Verifique se a função `mail()` está habilitada
-4. Verifique se há restrições de envio
-
-#### Configurar From Address:
-A Hostinger geralmente exige que o e-mail `From` seja do próprio domínio. Já configuramos como:
-```
-From: Maribe Arquitetura <noreply@maribe.arq.br>
+```php
+'MAIL_SMTP_HOST' => 'smtp.hostinger.com',
+'MAIL_SMTP_PORT' => '465',
+'MAIL_SMTP_ENCRYPTION' => 'ssl',
+'MAIL_SMTP_TIMEOUT_SECONDS' => '10',
+'MAIL_SMTP_USERNAME' => 'no-reply@maribe.arq.br',
+'MAIL_SMTP_PASSWORD' => 'senha-real-da-caixa-postal',
+'MAIL_FROM_NAME' => 'Maribe Arquitetura',
+'MAIL_INTERNAL_RECIPIENT' => 'maribe.arquitetura@gmail.com',
+'MAIL_REPLY_TO' => 'contato@maribe.arq.br',
 ```
 
-### 3. 📋 Verificar Logs de Erro
+Confirme que a conta está ativa, que a senha pertence exatamente a essa caixa postal e que a extensão PHP `openssl` está habilitada. Nunca copie a senha para arquivos públicos ou logs.
 
-Acesse os logs de erro do servidor:
-1. No painel da Hostinger, vá em **Logs** ou **Error Logs**
-2. Procure por mensagens relacionadas a e-mail
-3. As mensagens de erro estarão com prefixo: `Email inválido:` ou `Erro ao enviar email para:`
+## Se nenhum e-mail chegar
 
-### 4. 🔧 Melhorias Já Implementadas
+- Confirme o toast exibido pelo site. Um erro indica que o envio interno não foi aceito.
+- Confira os logs de erro da hospedagem por `Maribe SMTP delivery failed.` ou `Maribe mail delivery failed unexpectedly.`.
+- Revise host, porta, criptografia, usuário e senha no arquivo privado.
+- Confirme que toda a pasta `src/php/lib/phpmailer/` foi enviada.
+- Verifique se a Hostinger permite conexão de saída com `smtp.hostinger.com:465`.
+- Como diagnóstico, tente porta `587` com `MAIL_SMTP_ENCRYPTION` definido como `tls`.
 
-Já implementamos:
-- ✅ Validação de e-mails antes do envio
-- ✅ Headers otimizados
-- ✅ Encoding UTF-8 correto
-- ✅ Logs de erro
+## Se a Maribe receber, mas o visitante não
 
-### 5. 🚨 Solução Alternativa: Configurar SMTP
+- Procure no log por `Maribe automatic confirmation delivery failed after the internal notification succeeded.`.
+- Verifique Spam, Lixo Eletrônico e abas de promoções.
+- Teste com destinatários de provedores diferentes.
+- Confira no cabeçalho da mensagem os resultados de SPF, DKIM e DMARC.
+- Confirme que o endereço digitado no formulário está correto.
 
-Se a função `mail()` não funcionar, podemos configurar SMTP usando PHPMailer ou similar. Isso é mais confiável e permite:
-- Autenticação SMTP
-- Melhor entrega de e-mails
-- Logs mais detalhados
+## Teste após deploy
 
-**Para implementar SMTP, será necessário:**
-- Credenciais SMTP da Hostinger (ou Gmail)
-- Instalar biblioteca PHPMailer via Composer
-- Atualizar a função `sendEmail()`
+Envie cada um dos quatro formulários (`contato`, `orçamento`, `contrato` e `proposta`) usando um e-mail que você possa consultar. Para cada envio, valide:
 
-### 6. ✅ Teste Rápido
+- toast de sucesso;
+- mensagem interna no Gmail da Maribe;
+- `Responder para` apontando ao visitante na mensagem interna;
+- confirmação automática no idioma do formulário;
+- apenas o primeiro nome na saudação;
+- logo, texto e versão responsiva da confirmação;
+- `Responder para` apontando a `contato@maribe.arq.br` na confirmação.
 
-Para testar se o e-mail está sendo enviado:
-
-1. **Verifique os logs do servidor** (hostinger error logs)
-2. **Teste com outro e-mail** (diferente do Gmail)
-3. **Verifique SPAM** em diferentes pastas
-4. **Aguarde alguns minutos** - e-mails podem demorar para chegar
-
-### 7. 📧 Verificar Status do Envio
-
-Atualmente, quando o formulário é enviado:
-- Se `sendEmail()` retornar `true` → usuário vê mensagem de sucesso
-- Se `sendEmail()` retornar `false` → usuário vê mensagem de erro
-
-**Problema:** A função `mail()` pode retornar `true` mesmo quando o e-mail não é enviado (falso positivo).
-
-### 8. 🔍 Próximos Passos Recomendados
-
-1. **Imediato:**
-   - ✅ Verificar pasta de SPAM
-   - ✅ Verificar logs de erro no painel da Hostinger
-   - ✅ Testar com outro e-mail de destino
-
-2. **Se não funcionar:**
-   - ⚠️ Configurar SMTP (mais confiável)
-   - ⚠️ Usar serviço de e-mail transacional (SendGrid, Mailgun, etc.)
-
-### 9. 📝 Informações Importantes
-
-- **E-mail de destino atual:** `mjtdes.md@gmail.com` (testes)
-- **E-mail de produção:** `maribe.arquitetura@gmail.com`
-- **From address:** `noreply@maribe.arq.br`
-- **Headers configurados:** UTF-8, HTML, Reply-To do usuário
-
----
-
-**Última atualização:** Janeiro 2025
-
+**Última atualização:** Setembro 2026

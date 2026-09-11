@@ -134,7 +134,7 @@ $turnstileSiteKey = getTurnstileSiteKey();
                 </div>
                 <div class="form-field">
                     <div class="floating-label-wrapper">
-                        <input type="email" name="email" id="email" placeholder="<?php echo htmlspecialchars(t('contract.form.emailPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" aria-required="false" maxlength="<?php echo getFormFieldMaxLength($formId, 'email'); ?>">
+                        <input type="email" name="email" id="email" placeholder="<?php echo htmlspecialchars(t('contract.form.emailPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" required aria-required="true" maxlength="<?php echo getFormFieldMaxLength($formId, 'email'); ?>">
                         <label for="email" class="floating-label"><?php echo htmlspecialchars(t('contract.form.email'), ENT_QUOTES, 'UTF-8'); ?></label>
                     </div>
                 </div>

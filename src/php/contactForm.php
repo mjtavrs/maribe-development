@@ -153,7 +153,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Prepara o email
     $hora_envio = date("d/m/Y \à\s H:i:s");
-    $to = "maribe.arquitetura@gmail.com";
     $email_subject = "Formulário de Contato preenchido";
 
     $mensagem_email = "
@@ -222,8 +221,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </html>
     ";
 
-    // Envia o email
-    if (sendEmail($to, $email_subject, $mensagem_email, $email)) {
+    $delivery = deliverFormEmails(
+        ['subject' => $email_subject, 'html' => $mensagem_email],
+        $name,
+        trim($emailAddress),
+        getSubmittedFormLanguage()
+    );
+
+    if ($delivery['internalSent']) {
         redirectWithStatus('success');
     } else {
         $erros[] = 'Erro ao enviar a mensagem. Por favor, tente novamente mais tarde.';

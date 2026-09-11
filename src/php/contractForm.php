@@ -69,16 +69,15 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     // Validação e sanitização do email
-    $email = '';
     $emailLimit = getFormFieldMaxLength($formId, 'email');
-    if (trim($emailAddress) !== '') {
-        if (getCountedTextLength($emailAddress) > $emailLimit) {
-            $errosPorCampo["email"] = t('validation.maxLength', ['max' => $emailLimit]);
-        } elseif (!validateEmail($emailAddress)) {
-            $errosPorCampo["email"] = "Formato de e-mail inválido.";
-        } else {
-            $email = sanitizeInput($emailAddress);
-        }
+    if (trim($emailAddress) === '') {
+        $errosPorCampo["email"] = "Por favor, digite seu e-mail.";
+    } elseif (getCountedTextLength($emailAddress) > $emailLimit) {
+        $errosPorCampo["email"] = t('validation.maxLength', ['max' => $emailLimit]);
+    } elseif (!validateEmail($emailAddress)) {
+        $errosPorCampo["email"] = "Formato de e-mail inválido.";
+    } else {
+        $email = sanitizeInput($emailAddress);
     }
 
     // Validação e sanitização do CPF
@@ -157,11 +156,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Prepara o email
     $hora_envio = date("d/m/Y \à\s H:i:s");
-    $to = "maribe.arquitetura@gmail.com";
     $email_subject = "Formulário de Contrato preenchido";
-
-    // CORRIGIDO: usa email do formulário ou um padrão se não fornecido
-    $email_from = !empty($email) ? $email : 'noreply@maribe.arq.br';
 
     $mensagem_email = "
     <!DOCTYPE html>
@@ -243,8 +238,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     </html>
     ";
 
-    // Envia o email
-    if (sendEmail($to, $email_subject, $mensagem_email, $email_from)) {
+    $delivery = deliverFormEmails(
+        ['subject' => $email_subject, 'html' => $mensagem_email],
+        $name,
+        trim($emailAddress),
+        getSubmittedFormLanguage()
+    );
+
+    if ($delivery['internalSent']) {
         redirectWithStatus('success');
     } else {
         $erros[] = 'Erro ao enviar a mensagem. Por favor, tente novamente mais tarde.';
