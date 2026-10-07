@@ -55,10 +55,15 @@ $logoAlt = isset($translations['projects']['altText']['logo'])
             <?php echo function_exists('t') ? htmlspecialchars(t('footer.rights'), ENT_QUOTES, 'UTF-8') : 'todos os direitos reservados'; ?>
             &copy; <?php echo date('Y'); ?>
         </p>
-        <a
-            href="<?php echo function_exists('url') ? url('politica-de-privacidade', function_exists('getCurrentLanguage') ? getCurrentLanguage() : 'pt') : 'politica-de-privacidade.php'; ?>">
-            <?php echo function_exists('t') ? htmlspecialchars(t('footer.privacyPolicy'), ENT_QUOTES, 'UTF-8') : 'política de privacidade'; ?>
-        </a>
+        <div class="footerLegalLinks">
+            <a
+                href="<?php echo function_exists('url') ? url('politica-de-privacidade', function_exists('getCurrentLanguage') ? getCurrentLanguage() : 'pt') : 'politica-de-privacidade.php'; ?>">
+                <?php echo function_exists('t') ? htmlspecialchars(t('footer.privacyPolicy'), ENT_QUOTES, 'UTF-8') : 'política de privacidade'; ?>
+            </a>
+            <button type="button" data-open-privacy-preferences>
+                <?php echo function_exists('t') ? htmlspecialchars(t('footer.privacyPreferences'), ENT_QUOTES, 'UTF-8') : 'preferências de privacidade'; ?>
+            </button>
+        </div>
         <p>
             <?php echo function_exists('t') ? htmlspecialchars(t('footer.madeBy'), ENT_QUOTES, 'UTF-8') : 'feito com 🧡 por marcos tavares'; ?>
         </p>

@@ -46,10 +46,10 @@ $currentPage = 'projetos';
     <link rel="stylesheet" href="/styles/shared/animations.css" />
     <link rel="stylesheet" href="/styles/shared/scrollbar.css" />
     <link rel="stylesheet" href="/styles/shared/header.css" />
-    <link rel="stylesheet" href="/styles/shared/footer.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/footer.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/pageInfo.css" />
     <link rel="stylesheet" href="/styles/shared/separator.css" />
-    <link rel="stylesheet" href="/styles/shared/cookiePopup.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/cookiePopup.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/forms.css" />
     <link rel="stylesheet" href="/styles/shared/toast.css" />
     <link rel="stylesheet" href="/styles/shared/scrollToTop.css" />
@@ -221,12 +221,12 @@ $currentPage = 'projetos';
             }
         };
     </script>
-    <script src="/src/js/languageSelector.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/languageSelector.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script type="module" src="/src/js/projectsFilters.js" defer></script>
     <script type="module" src="/src/js/projectsSearch.js" defer></script>
-    <script type="module" src="/src/js/projectsLayoutToggle.js" defer></script>
+    <script type="module" src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/projectsLayoutToggle.js'), ENT_QUOTES, 'UTF-8'); ?>" defer></script>
     <script type="module" src="/src/js/projectsInjector.js" defer></script>
-    <script src="/src/js/cookiePopup.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/cookiePopup.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     
     <?php
     // Schema.org JSON-LD

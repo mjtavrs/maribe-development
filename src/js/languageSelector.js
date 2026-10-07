@@ -1,123 +1,96 @@
-/**
- * Seletor de Idioma - Dropdown
- * 
- * Gerencia a abertura/fechamento do dropdown de idiomas
- * e salva a preferência do usuário por 1 semana
- */
+(function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Pega todos os seletores de idioma (pode haver um no topo e um no menu mobile)
-    const languageContainers = document.querySelectorAll('#languageSelectorContainer, #languageSelectorContainerMobile, .language-selector-mobile');
-    
-    if (languageContainers.length === 0) {
-        return; // Se não existir, não faz nada
+    const SUPPORTED_LANGUAGES = new Set(['pt', 'en', 'es']);
+    const LANGUAGE_COOKIE_MAX_AGE = 31536000;
+
+    function hasFunctionalPermission() {
+        return typeof window.isCookieAccepted === 'function'
+            && window.isCookieAccepted('functional');
     }
-    
-    // Inicializa cada seletor de idioma
-    languageContainers.forEach(container => {
-        const languageButton = container.querySelector('.language-button, #languageButton');
-        const languageDropdown = container.querySelector('.language-dropdown-menu, #languageDropdown');
-        const languageContainer = container.querySelector('.language-dropdown');
-        
-        if (!languageButton || !languageDropdown || !languageContainer) {
+
+    function saveLanguagePreference(language) {
+        if (!SUPPORTED_LANGUAGES.has(language) || !hasFunctionalPermission()) {
             return;
         }
-        
-        // Abre/fecha o dropdown
-        languageButton.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const isExpanded = languageButton.getAttribute('aria-expanded') === 'true';
-            languageButton.setAttribute('aria-expanded', !isExpanded);
-            languageContainer.classList.toggle('active', !isExpanded);
-        });
-        
-        // Fecha o dropdown ao clicar fora
-        document.addEventListener('click', (e) => {
-            if (!languageContainer.contains(e.target)) {
-                languageButton.setAttribute('aria-expanded', 'false');
-                languageContainer.classList.remove('active');
+
+        const secureAttribute = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `preferred_language=${language}; Path=/; Max-Age=${LANGUAGE_COOKIE_MAX_AGE}; SameSite=Lax${secureAttribute}`;
+    }
+
+    function getCurrentDocumentLanguage() {
+        const language = document.documentElement.lang.slice(0, 2).toLowerCase();
+        return SUPPORTED_LANGUAGES.has(language) ? language : null;
+    }
+
+    function initializeLanguageSelectors() {
+        const containers = document.querySelectorAll(
+            '#languageSelectorContainer, #languageSelectorContainerMobile, .language-selector-mobile'
+        );
+
+        containers.forEach(container => {
+            const button = container.querySelector('.language-button, #languageButton');
+            const dropdown = container.querySelector('.language-dropdown-menu, #languageDropdown');
+            const wrapper = container.querySelector('.language-dropdown');
+
+            if (!button || !dropdown || !wrapper) {
+                return;
             }
-        });
-        
-        // Fecha o dropdown ao pressionar ESC
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && languageButton.getAttribute('aria-expanded') === 'true') {
-                languageButton.setAttribute('aria-expanded', 'false');
-                languageContainer.classList.remove('active');
-                languageButton.focus();
-            }
-        });
-        
-        // Fecha o dropdown e salva preferência ao selecionar uma opção
-        const languageOptions = languageDropdown.querySelectorAll('.language-option');
-        languageOptions.forEach(option => {
-            option.addEventListener('click', (e) => {
-                // Extrai o idioma da URL do link
-                const href = option.getAttribute('href');
-                const langMatch = href.match(/\/(pt|en|es)\//);
-                if (langMatch) {
-                    const selectedLang = langMatch[1];
-                    saveLanguagePreference(selectedLang);
+
+            button.addEventListener('click', event => {
+                event.stopPropagation();
+                const shouldOpen = button.getAttribute('aria-expanded') !== 'true';
+                button.setAttribute('aria-expanded', String(shouldOpen));
+                wrapper.classList.toggle('active', shouldOpen);
+            });
+
+            document.addEventListener('click', event => {
+                if (!wrapper.contains(event.target)) {
+                    button.setAttribute('aria-expanded', 'false');
+                    wrapper.classList.remove('active');
                 }
-                
-                // Fecha o dropdown imediatamente
-                languageButton.setAttribute('aria-expanded', 'false');
-                languageContainer.classList.remove('active');
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') {
+                    return;
+                }
+
+                button.setAttribute('aria-expanded', 'false');
+                wrapper.classList.remove('active');
+                button.focus();
+            });
+
+            dropdown.querySelectorAll('.language-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const languageMatch = option.getAttribute('href')?.match(/\/(pt|en|es)\//);
+
+                    if (languageMatch) {
+                        saveLanguagePreference(languageMatch[1]);
+                    }
+
+                    button.setAttribute('aria-expanded', 'false');
+                    wrapper.classList.remove('active');
+                });
             });
         });
-    });
-});
-
-/**
- * Salva a preferência de idioma por 1 semana
- * 
- * @param {string} lang Código do idioma (pt, en, es)
- */
-function saveLanguagePreference(lang) {
-    // Verifica se cookies de funcionalidade foram aceitos
-    if (typeof isCookieAccepted === 'function' && !isCookieAccepted('functional')) {
-        // Se não aceitou cookies de funcionalidade, não salva
-        return;
     }
-    
-    // Salva no localStorage com timestamp
-    const preference = {
-        lang: lang,
-        timestamp: Date.now(),
-        expiresIn: 7 * 24 * 60 * 60 * 1000 // 1 semana em milissegundos
-    };
-    
-    localStorage.setItem('preferredLanguage', JSON.stringify(preference));
-    
-    // Também tenta salvar em cookie (se possível)
-    const expireDate = new Date();
-    expireDate.setTime(expireDate.getTime() + (7 * 24 * 60 * 60 * 1000));
-    document.cookie = `preferred_language=${lang}; expires=${expireDate.toUTCString()}; path=/; SameSite=Lax`;
-}
 
-/**
- * Obtém a preferência de idioma salva (se ainda válida)
- * 
- * @return {string|null} Código do idioma ou null se expirado/não encontrado
- */
-function getLanguagePreference() {
-    try {
-        const stored = localStorage.getItem('preferredLanguage');
-        if (stored) {
-            const preference = JSON.parse(stored);
-            const now = Date.now();
-            
-            // Verifica se ainda está válido (não expirou)
-            if (now - preference.timestamp < preference.expiresIn) {
-                return preference.lang;
-            } else {
-                // Remove se expirado
-                localStorage.removeItem('preferredLanguage');
-            }
+    window.addEventListener('maribe:privacy-preferences-changed', event => {
+        if (event.detail?.functional !== true) {
+            return;
         }
-    } catch (e) {
-        console.error('Erro ao ler preferência de idioma:', e);
-    }
-    return null;
-}
 
+        const currentLanguage = getCurrentDocumentLanguage();
+
+        if (currentLanguage) {
+            saveLanguagePreference(currentLanguage);
+        }
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeLanguageSelectors);
+    } else {
+        initializeLanguageSelectors();
+    }
+})();

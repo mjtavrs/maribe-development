@@ -3,7 +3,7 @@
  */
 
 main {
-  text-align: justify;
+  text-align: left;
   max-width: 900px;
   margin: 0 auto;
 }
@@ -27,7 +27,7 @@ main #policies .policy {
   border-left: 3px solid var(--color-vermelho-recife);
   padding: 20px;
   border-radius: 4px;
-  transition: 300ms all;
+  transition: background-color 300ms ease;
 }
 
 main #policies .policy:hover {
@@ -42,14 +42,6 @@ main #policies .policy h2 {
   color: var(--color-vermelho-recife);
 }
 
-main #policies .policy h3 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin-top: 15px;
-  margin-bottom: 10px;
-  color: var(--color-cinza-elegante);
-}
-
 main #policies .policy .policyInfo {
   display: flex;
   flex-direction: column;
@@ -59,6 +51,17 @@ main #policies .policy .policyInfo {
 main #policies .policy .policyInfo p {
   line-height: 1.7;
   margin: 0;
+}
+
+main #policies .policy .policyInfo a {
+  color: var(--color-vermelho-recife);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+main #policies .policy .policyInfo a:hover,
+main #policies .policy .policyInfo a:focus-visible {
+  color: var(--color-amarelo-tarsila);
 }
 
 main #policies .policy .policyInfo ul {
@@ -74,46 +77,6 @@ main #policies .policy .policyInfo ul li {
   line-height: 1.6;
 }
 
-main #policies .policy .policyInfo span {
-  font-weight: 700;
-  padding-top: 10px;
-  display: block;
-  font-style: italic;
-  color: var(--color-cinza-elegante);
-}
-
-main #separatorBox {
-  display: flex;
-  justify-content: center;
-  margin: 50px 0;
-  width: 100%;
-}
-
-main #separatorBox #separator {
-  border-top: 1px solid var(--color-cinza-elegante);
-  width: 30%;
-}
-
-main #contactInformationIfDoubt {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-}
-
-main #contactInformationIfDoubt h2 {
-  font-family: "All Round Gothic", sans-serif;
-  text-align: center;
-  font-size: 2rem;
-  text-transform: lowercase;
-  color: var(--color-vermelho-recife);
-}
-
-main #contactInformationIfDoubt p a {
-  font-weight: 600;
-  color: var(--color-vermelho-recife);
-}
-
 @media screen and (min-width: 768px) {
   main #policies {
     gap: 35px;
@@ -125,10 +88,6 @@ main #contactInformationIfDoubt p a {
 
   main #policies .policy h2 {
     font-size: 1.75rem;
-  }
-
-  main #policies .policy h3 {
-    font-size: 1.2rem;
   }
 }
 
@@ -143,15 +102,5 @@ main #contactInformationIfDoubt p a {
 
   main #policies .policy {
     padding: 30px;
-  }
-}
-
-@media screen and (min-width: 1366px) {
-  main #contactInformationIfDoubt h2 {
-    font-size: 2.25rem;
-  }
-
-  main #contactInformationIfDoubt p {
-    margin-bottom: 20px;
   }
 }

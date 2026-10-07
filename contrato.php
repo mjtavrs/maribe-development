@@ -50,10 +50,10 @@ $turnstileSiteKey = getTurnstileSiteKey();
     <link rel="stylesheet" href="/styles/shared/animations.css" />
     <link rel="stylesheet" href="/styles/shared/scrollbar.css" />
     <link rel="stylesheet" href="/styles/shared/header.css" />
-    <link rel="stylesheet" href="/styles/shared/footer.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/footer.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/pageInfo.css" />
     <link rel="stylesheet" href="/styles/shared/separator.css" />
-    <link rel="stylesheet" href="/styles/shared/cookiePopup.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/cookiePopup.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/forms.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/toast.css" />
     <link rel="stylesheet" href="/styles/shared/scrollToTop.css" />
@@ -84,10 +84,10 @@ $turnstileSiteKey = getTurnstileSiteKey();
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
     </script>
     <script type="module" src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/formValidation.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-    <script src="/src/js/cookiePopup.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/cookiePopup.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/toast.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="/src/js/floatingLabel.js"></script>
-    <script src="/src/js/languageSelector.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/languageSelector.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <?php if ($turnstileEnabled && !empty($turnstileSiteKey)): ?>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <?php endif; ?>

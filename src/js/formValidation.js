@@ -9,7 +9,7 @@ const validationMessages = {
     phone: 'Por favor, insira um telefone válido.',
     cpf: 'CPF inválido. Por favor, verifique os dígitos informados.',
     rg: 'RG inválido. Verifique os dígitos informados.',
-    privacy: 'Você deve concordar com a política de privacidade.',
+    privacy: 'Confirme que você leu e compreendeu a política de privacidade.',
     formError: 'Por favor, corrija os erros no formulário antes de enviar.',
     subjectOther: 'Por favor, descreva o assunto (mínimo 3 caracteres).',
     minLength: 'Este campo deve ter pelo menos :min caracteres.',

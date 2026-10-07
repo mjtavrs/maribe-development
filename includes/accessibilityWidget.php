@@ -378,4 +378,4 @@ $scrollToTopTitle = isset($translations['scrollToTop']['title'])
 
     <p id="accessibilityWidgetLiveRegion" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
 </div>
-<script src="/src/js/accessibilityWidget.js"></script>
+<script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/accessibilityWidget.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>

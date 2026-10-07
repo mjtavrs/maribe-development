@@ -7,6 +7,7 @@
 require_once __DIR__ . '/runtimeConfig.php';
 require_once __DIR__ . '/clientIp.php';
 require_once __DIR__ . '/rateLimiter.php';
+require_once __DIR__ . '/privacyPreferences.php';
 
 // Inicia output buffering para evitar problemas com session_start()
 // Isso permite que session_start() seja chamado mesmo se houver algum output anterior

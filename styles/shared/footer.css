@@ -161,15 +161,38 @@ body footer #legalInformation p span {
   font-weight: bold;
 }
 
-body footer #legalInformation a {
+body footer #legalInformation .footerLegalLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+}
+
+body footer #legalInformation a,
+body footer #legalInformation button {
   color: var(--color-cinza-elegante-sutil);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
   font-weight: bold;
   transition: 500ms color;
   text-decoration: none;
+  cursor: pointer;
 }
 
-body footer #legalInformation a:hover {
+body footer #legalInformation a:hover,
+body footer #legalInformation button:hover,
+body footer #legalInformation a:focus-visible,
+body footer #legalInformation button:focus-visible {
   color: var(--color-vermelho-recife);
+}
+
+body footer #legalInformation a:focus-visible,
+body footer #legalInformation button:focus-visible {
+  outline: 2px solid var(--color-vermelho-recife);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 @media screen and (min-width: 768px) {

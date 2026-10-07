@@ -1,43 +1,56 @@
-/**
- * Cookie Popup Component Styles
- */
-
-/* ============================================
-   COOKIE POPUP
-   ============================================ */
 @font-face {
   font-family: "Kantumruy Pro Regular";
-  src: url("../../assets/fonts/subtitle/KantumruyPro-Regular.ttf")
-    format("truetype");
+  src: url("../../assets/fonts/subtitle/KantumruyPro-Regular.ttf") format("truetype");
 }
 
 @font-face {
   font-family: "Kantumruy Pro SemiBold";
-  src: url("../../assets/fonts/subtitle/KantumruyPro-SemiBold.ttf")
-    format("truetype");
+  src: url("../../assets/fonts/subtitle/KantumruyPro-SemiBold.ttf") format("truetype");
 }
 
 body #cookiePopupContainer {
   position: fixed;
   z-index: 9998;
+  right: 0;
   bottom: 0;
   left: 0;
-  right: 0;
   width: 100%;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-y: auto;
   background-color: var(--color-bege-delicado);
   border-top: 2px solid var(--color-vermelho-recife);
-  -webkit-box-shadow: 0px -4px 20px 2px rgba(60, 60, 59, 0.2);
-  -moz-box-shadow: 0px -4px 20px 2px rgba(60, 60, 59, 0.2);
-  box-shadow: 0px -4px 20px 2px rgba(60, 60, 59, 0.2);
+  box-shadow: 0 -4px 20px 2px rgba(60, 60, 59, 0.2);
+  opacity: 0;
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    opacity 260ms ease,
+    transform 260ms ease,
+    visibility 260ms ease;
+}
+
+body #cookiePopupContainer[hidden] {
+  display: none;
+}
+
+body #cookiePopupContainer.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+body #cookiePopupContainer.is-hiding {
+  visibility: visible;
 }
 
 body #cookiePopupContainer #cookiePopupContent {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 15px 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 20px;
 }
 
 body #cookiePopupContainer #cookiePopupHeader {
@@ -46,21 +59,20 @@ body #cookiePopupContainer #cookiePopupHeader {
   gap: 6px;
 }
 
-body #cookiePopupContainer #cookiePopupHeader h3 {
-  font-size: 1.1rem;
-  font-family: "Kantumruy Pro SemiBold", sans-serif;
-  font-weight: bold;
-  color: var(--color-vermelho-recife);
+body #cookiePopupContainer #cookiePopupHeader h2 {
   margin: 0;
+  color: var(--color-vermelho-recife);
+  font-family: "Kantumruy Pro SemiBold", sans-serif;
+  font-size: 1.15rem;
   line-height: 1.3;
 }
 
 body #cookiePopupContainer #cookiePopupHeader .cookieDescription {
-  font-size: 0.8rem;
-  font-family: "Kantumruy Pro Regular", sans-serif;
-  color: var(--color-cinza-elegante);
-  line-height: 1.4;
   margin: 0;
+  color: var(--color-cinza-elegante);
+  font-family: "Kantumruy Pro Regular", sans-serif;
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 body #cookiePopupContainer #cookieOptions {
@@ -72,263 +84,193 @@ body #cookiePopupContainer #cookieOptions {
 body #cookiePopupContainer .cookieOption {
   padding: 12px;
   background-color: rgba(197, 110, 81, 0.05);
-  border: 1px solid rgba(197, 110, 81, 0.2);
+  border: 1px solid rgba(197, 110, 81, 0.22);
   border-radius: 6px;
-  transition: 300ms all;
-}
-
-body #cookiePopupContainer .cookieOption:hover {
-  background-color: rgba(197, 110, 81, 0.08);
-  border-color: rgba(197, 110, 81, 0.3);
 }
 
 body #cookiePopupContainer .cookieOptionHeader {
   display: flex;
-  gap: 10px;
   align-items: flex-start;
+  gap: 11px;
 }
 
 body #cookiePopupContainer .cookieToggle {
   position: relative;
   display: inline-block;
+  flex: 0 0 44px;
   width: 44px;
   height: 24px;
-  flex-shrink: 0;
   margin-top: 1px;
 }
 
 body #cookiePopupContainer .cookieToggle input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   opacity: 0;
-  width: 0;
-  height: 0;
 }
 
 body #cookiePopupContainer .cookieToggleSlider {
   position: absolute;
+  inset: 0;
   cursor: pointer;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: #ccc;
-  transition: 300ms;
+  background-color: #aaa9a5;
   border-radius: 26px;
+  transition: background-color 180ms ease;
 }
 
-body #cookiePopupContainer .cookieToggleSlider:before {
+body #cookiePopupContainer .cookieToggleSlider::before {
   position: absolute;
-  content: "";
-  height: 18px;
-  width: 18px;
-  left: 3px;
   bottom: 3px;
-  background-color: white;
-  transition: 300ms;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  content: "";
+  background-color: #fff;
   border-radius: 50%;
+  transition: transform 180ms ease;
 }
 
 body #cookiePopupContainer .cookieToggle input:checked + .cookieToggleSlider {
   background-color: var(--color-vermelho-recife);
 }
 
-body #cookiePopupContainer .cookieToggle input:checked + .cookieToggleSlider:before {
+body #cookiePopupContainer .cookieToggle input:checked + .cookieToggleSlider::before {
   transform: translateX(20px);
 }
 
+body #cookiePopupContainer .cookieToggle input:focus-visible + .cookieToggleSlider {
+  outline: 3px solid rgba(197, 110, 81, 0.3);
+  outline-offset: 3px;
+}
+
 body #cookiePopupContainer .cookieToggle input:disabled + .cookieToggleSlider {
-  background-color: var(--color-vermelho-recife);
-  opacity: 0.6;
   cursor: not-allowed;
+  opacity: 0.65;
 }
 
 body #cookiePopupContainer .cookieOptionInfo {
   flex: 1;
 }
 
-body #cookiePopupContainer .cookieOptionInfo h4 {
-  font-size: 0.85rem;
-  font-family: "Kantumruy Pro SemiBold", sans-serif;
-  font-weight: bold;
-  color: var(--color-vermelho-recife);
-  margin: 0 0 3px 0;
+body #cookiePopupContainer .cookieOptionInfo h3 {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  flex-wrap: wrap;
+  margin: 0 0 4px;
+  color: var(--color-vermelho-recife);
+  font-family: "Kantumruy Pro SemiBold", sans-serif;
+  font-size: 0.9rem;
   line-height: 1.3;
 }
 
+body #cookiePopupContainer .cookieOptionInfo h3 label {
+  cursor: pointer;
+}
+
 body #cookiePopupContainer .cookieRequired {
-  font-size: 0.7rem;
-  font-weight: normal;
   color: var(--color-cinza-elegante);
+  font-family: "Kantumruy Pro Regular", sans-serif;
+  font-size: 0.72rem;
   font-style: italic;
+  font-weight: normal;
 }
 
 body #cookiePopupContainer .cookieOptionInfo p {
-  font-size: 0.75rem;
-  font-family: "Kantumruy Pro Regular", sans-serif;
-  color: var(--color-cinza-elegante);
-  line-height: 1.4;
   margin: 0;
+  color: var(--color-cinza-elegante);
+  font-family: "Kantumruy Pro Regular", sans-serif;
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 
 body #cookiePopupContainer #cookiePopupActions {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   align-items: stretch;
-  margin-top: 4px;
+  gap: 12px;
 }
 
 body #cookiePopupContainer .cookiePolicyLink {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 6px;
-  font-size: 0.85rem;
-  font-family: "Kantumruy Pro SemiBold", sans-serif;
-  font-weight: bold;
   color: var(--color-vermelho-recife);
-  transition: 300ms color;
+  font-family: "Kantumruy Pro SemiBold", sans-serif;
+  font-size: 0.86rem;
+  font-weight: bold;
+  transition: color 180ms ease;
 }
 
-body #cookiePopupContainer .cookiePolicyLink i {
-  font-size: 0.9rem;
-}
-
-body #cookiePopupContainer .cookiePolicyLink:hover {
+body #cookiePopupContainer .cookiePolicyLink:hover,
+body #cookiePopupContainer .cookiePolicyLink:focus-visible {
   color: var(--color-amarelo-tarsila);
 }
 
+body #cookiePopupContainer .cookiePolicyLink:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 body #cookiePopupContainer .cookieButtons {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 8px;
-  width: 100%;
 }
 
 body #cookiePopupContainer .cookieButton {
-  --cookie-button-base-bg: transparent;
-  --cookie-button-fill-bg: var(--color-amarelo-tarsila);
-  --cookie-button-text-color: var(--color-bege-delicado);
-  --cookie-button-text-hover-color: var(--color-bege-delicado);
-  --cookie-button-border-color: transparent;
-  --cookie-button-border-hover-color: var(--cookie-button-border-color);
-  --cookie-button-focus-ring: rgba(197, 110, 81, 0.25);
-  --cookie-button-fill-width: 130%;
-  --cookie-button-fill-height: 320%;
-  --cookie-button-fill-offset-y: 80%;
-  --cookie-button-fill-active-y: -24%;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 8px 16px;
-  border: 2px solid var(--cookie-button-border-color);
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 2px solid var(--color-vermelho-recife);
   border-radius: 5px;
-  background-color: var(--cookie-button-base-bg);
-  color: var(--cookie-button-text-color);
   font-family: "Kantumruy Pro SemiBold", sans-serif;
-  font-size: 0.8rem;
-  font-weight: 300;
+  font-size: 0.84rem;
   cursor: pointer;
-  flex: 1;
-  min-width: 120px;
   transition:
-    color 800ms cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 800ms cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.2s ease;
+    color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
-body #cookiePopupContainer .cookieButton::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: var(--cookie-button-fill-width);
-  height: var(--cookie-button-fill-height);
-  border-radius: 50%;
-  background-color: var(--cookie-button-fill-bg);
-  transform: translate(-50%, var(--cookie-button-fill-offset-y));
-  transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: -1;
+body #cookiePopupContainer .cookieButtonPrimary {
+  color: var(--color-bege-delicado);
+  background-color: var(--color-vermelho-recife);
+}
+
+body #cookiePopupContainer .cookieButtonSecondary {
+  color: var(--color-vermelho-recife);
+  background-color: transparent;
 }
 
 body #cookiePopupContainer .cookieButton:hover,
 body #cookiePopupContainer .cookieButton:focus-visible {
-  color: var(--cookie-button-text-hover-color);
-  border-color: var(--cookie-button-border-hover-color);
-}
-
-body #cookiePopupContainer .cookieButton:hover::before,
-body #cookiePopupContainer .cookieButton:focus-visible::before {
-  transform: translate(-50%, var(--cookie-button-fill-active-y));
+  color: var(--color-bege-delicado);
+  background-color: var(--color-amarelo-tarsila);
+  border-color: var(--color-amarelo-tarsila);
 }
 
 body #cookiePopupContainer .cookieButton:focus-visible {
   outline: none;
-  -webkit-box-shadow:
-    0 0 0 3px var(--color-bege-delicado),
-    0 0 0 5px var(--cookie-button-focus-ring);
-  -moz-box-shadow:
-    0 0 0 3px var(--color-bege-delicado),
-    0 0 0 5px var(--cookie-button-focus-ring);
   box-shadow:
     0 0 0 3px var(--color-bege-delicado),
-    0 0 0 5px var(--cookie-button-focus-ring);
-}
-
-body #cookiePopupContainer .cookieButtonPrimary {
-  --cookie-button-base-bg: var(--color-vermelho-recife);
-  --cookie-button-fill-bg: var(--color-amarelo-tarsila);
-  --cookie-button-text-color: var(--color-bege-delicado);
-  --cookie-button-text-hover-color: var(--color-bege-delicado);
-  --cookie-button-border-color: var(--color-vermelho-recife);
-  --cookie-button-border-hover-color: var(--color-amarelo-tarsila);
-}
-
-body #cookiePopupContainer .cookieButtonSecondary {
-  --cookie-button-base-bg: transparent;
-  --cookie-button-fill-bg: var(--color-vermelho-recife);
-  --cookie-button-text-color: var(--color-vermelho-recife);
-  --cookie-button-text-hover-color: var(--color-bege-delicado);
-  --cookie-button-border-color: var(--color-vermelho-recife);
-  --cookie-button-border-hover-color: var(--color-vermelho-recife);
-}
-
-body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieButton,
-body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieButton::before {
-  transition-duration: 0.01ms;
-}
-
-body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieButton::before {
-  transform: translate(-50%, var(--cookie-button-fill-offset-y));
-}
-
-body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieButton:hover::before,
-body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieButton:focus-visible::before {
-  transform: translate(-50%, var(--cookie-button-fill-active-y));
+    0 0 0 5px rgba(197, 110, 81, 0.35);
 }
 
 @media screen and (min-width: 768px) {
   body #cookiePopupContainer #cookiePopupContent {
-    padding: 20px 30px;
-    gap: 15px;
+    gap: 16px;
+    padding: 22px 30px;
   }
 
-  body #cookiePopupContainer #cookiePopupHeader {
-    gap: 8px;
-  }
-
-  body #cookiePopupContainer #cookiePopupHeader h3 {
+  body #cookiePopupContainer #cookiePopupHeader h2 {
     font-size: 1.35rem;
   }
 
-  body #cookiePopupContainer #cookiePopupHeader .cookieDescription {
-    font-size: 0.9rem;
-  }
-
   body #cookiePopupContainer #cookieOptions {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
 
@@ -336,87 +278,46 @@ body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieButton:focus-visib
     padding: 15px;
   }
 
-  body #cookiePopupContainer .cookieOptionHeader {
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
-
-  body #cookiePopupContainer .cookieToggle {
-    margin-top: 0;
-  }
-
-  body #cookiePopupContainer .cookieOptionInfo h4 {
-    font-size: 0.9rem;
-    margin-bottom: 4px;
-  }
-
-  body #cookiePopupContainer .cookieOptionInfo p {
-    font-size: 0.8rem;
-  }
-
   body #cookiePopupContainer #cookiePopupActions {
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 20px;
-    margin-top: 0;
-  }
-
-  body #cookiePopupContainer .cookiePolicyLink {
-    font-size: 0.9rem;
-    white-space: nowrap;
   }
 
   body #cookiePopupContainer .cookieButtons {
-    flex-direction: row;
-    flex: 0 0 auto;
-    width: auto;
-    gap: 10px;
-  }
-
-  body #cookiePopupContainer .cookieButton {
-    padding: 10px 20px;
-    font-size: 0.875rem;
-    min-width: 150px;
-    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(145px, 1fr));
   }
 }
 
 @media screen and (min-width: 1024px) {
   body #cookiePopupContainer #cookiePopupContent {
-    padding: 25px 40px;
-    gap: 18px;
+    padding: 24px 40px;
   }
 
-  body #cookiePopupContainer #cookiePopupHeader h3 {
-    font-size: 1.5rem;
-  }
-
+  body #cookiePopupContainer .cookieOptionInfo p,
   body #cookiePopupContainer #cookiePopupHeader .cookieDescription {
-    font-size: 0.95rem;
-  }
-
-  body #cookiePopupContainer #cookieOptions {
-    gap: 15px;
-  }
-
-  body #cookiePopupContainer .cookieOption {
-    padding: 18px;
-  }
-
-  body #cookiePopupContainer .cookieOptionInfo h4 {
-    font-size: 0.95rem;
-  }
-
-  body #cookiePopupContainer .cookieOptionInfo p {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
   }
 
   body #cookiePopupContainer .cookieButton {
-    padding: 12px 24px;
+    min-width: 165px;
     font-size: 0.9rem;
-    font-size: 1.125rem;
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  body #cookiePopupContainer,
+  body #cookiePopupContainer .cookieToggleSlider,
+  body #cookiePopupContainer .cookieToggleSlider::before,
+  body #cookiePopupContainer .cookieButton {
+    transition-duration: 0.01ms;
+  }
+}
+
+body[data-a11y-motion="reduced"] #cookiePopupContainer,
+body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieToggleSlider,
+body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieToggleSlider::before,
+body[data-a11y-motion="reduced"] #cookiePopupContainer .cookieButton {
+  transition-duration: 0.01ms;
+}

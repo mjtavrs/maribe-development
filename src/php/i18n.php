@@ -15,7 +15,7 @@ define('DEFAULT_LANGUAGE', 'pt');
  * 
  * Ordem de prioridade:
  * 1. Parâmetro ?lang= na URL
- * 2. Cookie/localStorage (idioma salvo por 1 semana)
+ * 2. Cookie autorizado de preferência de idioma
  * 3. Sessão (idioma escolhido anteriormente)
  * 4. Header Accept-Language do navegador
  * 5. Idioma padrão (pt)
@@ -24,6 +24,14 @@ define('DEFAULT_LANGUAGE', 'pt');
  */
 function detectLanguage()
 {
+    if (
+        function_exists('hasFunctionalPrivacyConsent')
+        && !hasFunctionalPrivacyConsent()
+        && isset($_COOKIE['preferred_language'])
+    ) {
+        clearLanguageCookie();
+    }
+
     // 1. Verifica parâmetro na URL (PRIORIDADE MÁXIMA - sempre verifica primeiro)
     // O router define $_GET['lang'] antes de incluir os arquivos, então isso deve ter prioridade
     if (isset($_GET['lang']) && in_array($_GET['lang'], SUPPORTED_LANGUAGES)) {
@@ -66,8 +74,13 @@ function detectLanguage()
         }
     }
 
-    // 2. Verifica cookie (persiste por 1 semana)
-    if (isset($_COOKIE['preferred_language']) && in_array($_COOKIE['preferred_language'], SUPPORTED_LANGUAGES)) {
+    // 2. Verifica o cookie apenas quando as preferências funcionais foram autorizadas.
+    if (
+        function_exists('hasFunctionalPrivacyConsent')
+        && hasFunctionalPrivacyConsent()
+        && isset($_COOKIE['preferred_language'])
+        && in_array($_COOKIE['preferred_language'], SUPPORTED_LANGUAGES)
+    ) {
         $lang = $_COOKIE['preferred_language'];
         // Sincroniza com sessão
         $_SESSION['lang'] = $lang;
@@ -148,26 +161,49 @@ function setLanguage($lang)
 }
 
 /**
- * Salva o idioma preferido em cookie por 1 semana
+ * Salva o idioma preferido enquanto a autorização funcional estiver válida.
  * 
  * @param string $lang Código do idioma (pt, en, es)
  */
 function setLanguageCookie($lang)
 {
-    // Não tenta definir cookie se já houve output (headers já foram enviados)
-    if (headers_sent()) {
+    if (
+        headers_sent()
+        || !function_exists('hasFunctionalPrivacyConsent')
+        || !hasFunctionalPrivacyConsent()
+        || !in_array($lang, SUPPORTED_LANGUAGES)
+    ) {
         return;
     }
     
-    // Cookie expira em 7 dias (1 semana)
-    $expire = time() + (7 * 24 * 60 * 60);
+    $maxAge = defined('PRIVACY_PREFERENCES_MAX_AGE') ? PRIVACY_PREFERENCES_MAX_AGE : 31536000;
+    $expire = time() + $maxAge;
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 
     setcookie('preferred_language', $lang, [
         'expires' => $expire,
         'path' => '/',
         'secure' => $isHttps,
-        'httponly' => true,
+        'httponly' => false,
+        'samesite' => 'Lax'
+    ]);
+}
+
+function clearLanguageCookie()
+{
+    unset($_COOKIE['preferred_language']);
+
+    if (headers_sent()) {
+        return;
+    }
+
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+
+    setcookie('preferred_language', '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => false,
         'samesite' => 'Lax'
     ]);
 }

@@ -81,10 +81,10 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
     <link rel="stylesheet" href="/styles/shared/animations.css" />
     <link rel="stylesheet" href="/styles/shared/scrollbar.css" />
     <link rel="stylesheet" href="/styles/shared/header.css" />
-    <link rel="stylesheet" href="/styles/shared/footer.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/footer.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/pageInfo.css" />
     <link rel="stylesheet" href="/styles/shared/separator.css" />
-    <link rel="stylesheet" href="/styles/shared/cookiePopup.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/cookiePopup.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/forms.css" />
     <link rel="stylesheet" href="/styles/shared/toast.css" />
     <link rel="stylesheet" href="/styles/shared/scrollToTop.css" />
@@ -314,7 +314,7 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
             }
         };
     </script>
-    <script src="/src/js/languageSelector.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/languageSelector.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="/src/js/lightbox-plus-jquery.js"></script>
     <script>
         // Configura o lightbox com traduções dinâmicas
@@ -342,7 +342,7 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
         }
     </script>
     <script type="module" src="/src/js/selectedProject.js" defer></script>
-    <script src="/src/js/cookiePopup.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/cookiePopup.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     
     <?php
     // Schema.org JSON-LD

@@ -4,6 +4,10 @@ const LAYOUT_ANIMATION_DURATION = 360;
 const VALID_LAYOUTS = new Set(["2", "3"]);
 
 function getStoredLayout() {
+    if (!canPersistFunctionalPreferences()) {
+        return DEFAULT_LAYOUT;
+    }
+
     try {
         const layout = window.localStorage.getItem(STORAGE_KEY);
         return VALID_LAYOUTS.has(layout) ? layout : DEFAULT_LAYOUT;
@@ -13,11 +17,20 @@ function getStoredLayout() {
 }
 
 function storeLayout(layout) {
+    if (!canPersistFunctionalPreferences()) {
+        return;
+    }
+
     try {
         window.localStorage.setItem(STORAGE_KEY, layout);
     } catch {
         return;
     }
+}
+
+function canPersistFunctionalPreferences() {
+    return typeof window.isCookieAccepted === "function"
+        && window.isCookieAccepted("functional");
 }
 
 function applyLayout(projectsContainer, buttons, layout) {
@@ -113,6 +126,19 @@ function initProjectsLayoutToggle() {
             animateLayoutChange(projectsContainer, buttons, layout);
             storeLayout(layout);
         });
+    });
+
+    window.addEventListener("maribe:privacy-preferences-changed", event => {
+        if (event.detail?.functional !== true) {
+            return;
+        }
+
+        const activeButton = buttons.find(button => button.getAttribute("aria-pressed") === "true");
+        const activeLayout = activeButton?.getAttribute("data-projects-layout");
+
+        if (VALID_LAYOUTS.has(activeLayout)) {
+            storeLayout(activeLayout);
+        }
     });
 }
 

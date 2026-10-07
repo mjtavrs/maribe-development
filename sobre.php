@@ -38,10 +38,10 @@ $currentPage = 'sobre';
     <link rel="stylesheet" href="/styles/shared/animations.css" />
     <link rel="stylesheet" href="/styles/shared/scrollbar.css" />
     <link rel="stylesheet" href="/styles/shared/header.css" />
-    <link rel="stylesheet" href="/styles/shared/footer.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/footer.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/pageInfo.css" />
     <link rel="stylesheet" href="/styles/shared/separator.css" />
-    <link rel="stylesheet" href="/styles/shared/cookiePopup.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/cookiePopup.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/forms.css" />
     <link rel="stylesheet" href="/styles/shared/toast.css" />
     <link rel="stylesheet" href="/styles/shared/scrollToTop.css" />
@@ -49,8 +49,8 @@ $currentPage = 'sobre';
     <link rel="stylesheet" href="/styles/shared/contractDataExplanation.css" />
     <link rel="stylesheet" href="/styles/pages/about/about.css?v=20260822" />
 
-    <script src="/src/js/cookiePopup.js"></script>
-    <script src="/src/js/languageSelector.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/cookiePopup.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/languageSelector.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 
     <?php
     echo generateLocalBusinessSchema($currentLang);

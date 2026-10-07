@@ -31,21 +31,22 @@ $allTranslations = [
             'metaDescription' => 'Maribe Arquitetura é um escritório de arquitetura e urbanismo baseado em Recife, Pernambuco, com foco em arquitetura residencial, comercial e consultorias.'
         ],
 
-        // Popup de Cookies
+        // Preferências de privacidade
         'cookiePopup' => [
-            'title' => 'Gerenciar Cookies 🍪',
-            'description' => 'Utilizamos cookies e tecnologias similares para melhorar sua experiência de navegação. Você pode escolher quais tipos de cookies deseja aceitar.',
+            'title' => 'Preferências de privacidade',
+            'description' => 'Usamos tecnologias essenciais para segurança e funcionamento. Com sua escolha, também podemos lembrar idioma, acessibilidade e visualização.',
             'essential' => [
-                'title' => 'Cookies Essenciais',
-                'required' => '(Obrigatório)',
-                'description' => 'Necessários para o funcionamento básico do site. Incluem segurança (tokens CSRF) e sessões.'
+                'title' => 'Tecnologias essenciais',
+                'required' => '(sempre ativas)',
+                'description' => 'Mantêm as sessões, protegem os formulários, validam a segurança e registram sua escolha de privacidade.'
             ],
             'functional' => [
-                'title' => 'Cookies de Funcionalidade',
-                'description' => 'Permitem que o site lembre suas preferências, como idioma escolhido, para melhorar sua experiência.'
+                'title' => 'Preferências funcionais',
+                'description' => 'Permitem lembrar o idioma, os ajustes de acessibilidade e a forma de visualizar os projetos em próximas visitas.'
             ],
             'privacyPolicy' => 'Política de Privacidade',
-            'acceptAll' => 'Aceitar todos',
+            'rejectOptional' => 'Rejeitar opcionais',
+            'acceptOptional' => 'Aceitar opcionais',
             'savePreferences' => 'Salvar preferências'
         ],
 
@@ -77,7 +78,7 @@ $allTranslations = [
                 'subjectOtherPlaceholder' => 'Descreva o assunto',
                 'message' => 'Mensagem',
                 'messagePlaceholder' => 'Digite sua mensagem aqui',
-                'privacy' => 'Eu concordo com o envio dos dados segundo a <a href=":privacyUrl">política de privacidade</a> da Maribe Arquitetura.',
+                'privacy' => 'Li e compreendi a <a href=":privacyUrl">política de privacidade</a> e estou ciente do uso dos meus dados para atender a esta solicitação.',
                 'submit' => 'Enviar mensagem'
             ],
             'contactInfo' => [
@@ -109,7 +110,7 @@ $allTranslations = [
             'phone' => 'Por favor, insira um telefone válido.',
             'cpf' => 'CPF inválido. Por favor, verifique os dígitos informados.',
             'rg' => 'RG inválido. Verifique os dígitos informados.',
-            'privacy' => 'Você deve concordar com a política de privacidade.',
+            'privacy' => 'Confirme que você leu e compreendeu a política de privacidade.',
             'formError' => 'Por favor, corrija os erros no formulário antes de enviar.',
             'subjectOther' => 'Por favor, descreva o assunto (mínimo 3 caracteres).',
             'minLength' => 'Este campo deve ter pelo menos :min caracteres.',
@@ -176,7 +177,7 @@ $allTranslations = [
                 'objective' => 'Qual é o seu objetivo com este projeto?',
                 'objectivePlaceholder' => 'Nos conte aqui...',
                 'objectiveHint' => 'Descreva as mudanças que pretende fazer em seu espaço, o que planeja construir e o nível de intervenção necessário, caso haja reformas.',
-                'privacy' => 'Eu concordo com o envio dos dados segundo a <a href=":privacyUrl">política de privacidade</a> da Maribe Arquitetura.',
+                'privacy' => 'Li e compreendi a <a href=":privacyUrl">política de privacidade</a> e estou ciente do uso dos meus dados para atender a esta solicitação.',
                 'submit' => 'Solicitar orçamento'
             ]
         ],
@@ -384,7 +385,8 @@ $allTranslations = [
             'businessHours' => 'Segunda a Sexta das 8h às 19h<br>Sábado das 8h às 12h',
             'rights' => 'todos os direitos reservados',
             'madeBy' => 'feito com 🧡 por marcos tavares',
-            'privacyPolicy' => 'política de privacidade'
+            'privacyPolicy' => 'política de privacidade',
+            'privacyPreferences' => 'preferências de privacidade'
         ],
 
         // Página 404
@@ -399,57 +401,113 @@ $allTranslations = [
         // Página Política de Privacidade
         'privacy' => [
             'title' => 'política de privacidade',
-            'metaDescription' => 'Política de privacidade da Maribe Arquitetura. Saiba como coletamos, usamos e protegemos suas informações pessoais.',
-            'description' => 'Nós valorizamos a confiança que você deposita em nós e estamos comprometidos em proteger sua privacidade e seus dados pessoais. Esta Política de Privacidade descreve como coletamos, usamos e protegemos suas informações enquanto você navega pelo nosso site.',
+            'metaDescription' => 'Entenda como a Maribe Arquitetura coleta, utiliza, protege e conserva dados pessoais em seu site e formulários.',
+            'description' => 'Esta política explica, de forma clara, como a Maribe trata dados pessoais durante a navegação, o envio de formulários e a prestação de seus serviços.',
             'lastUpdate' => 'Última atualização',
             'sections' => [
-                'collection' => [
-                    'title' => 'Coleta de Informações',
-                    'intro' => 'A Maribe Arquitetura utiliza cookies e tecnologias similares para melhorar sua experiência de navegação. Você pode escolher quais tipos de cookies deseja aceitar através do nosso gerenciador de cookies.',
-                    'cookieTypes' => 'Tipos de Cookies Utilizados:',
-                    'essential' => [
-                        'title' => 'Cookies Essenciais (Obrigatórios)',
-                        'description' => 'Necessários para o funcionamento básico do site. Incluem tokens de segurança (CSRF) para proteção de formulários e sessões temporárias. Estes cookies não podem ser desativados, pois são essenciais para a segurança e funcionamento do site.'
+                'controller' => [
+                    'title' => 'Quem é responsável pelos dados',
+                    'paragraphs' => [
+                        'A responsável pelas decisões sobre o tratamento de dados pessoais realizado pela Maribe Arquitetura é Nathalia Ribeiro.',
+                        'Para dúvidas ou solicitações relacionadas à privacidade, entre em contato pelo canal abaixo.'
                     ],
-                    'functional' => [
-                        'title' => 'Cookies de Funcionalidade',
-                        'description' => 'Permitem que o site lembre suas preferências, como o idioma escolhido (português, inglês ou espanhol), por um período de 1 semana. Estes cookies melhoram sua experiência ao evitar que você precise escolher o idioma novamente em cada visita.'
-                    ],
-                    'important' => 'Importante:',
-                    'importantText' => 'Não coletamos seu endereço de IP, informações sobre seu navegador ou dados pessoais identificáveis através de cookies. Os dados coletados são utilizados exclusivamente para melhorar a funcionalidade do site e sua experiência de navegação.',
-                    'management' => 'Você pode gerenciar suas preferências de cookies a qualquer momento através do nosso gerenciador de cookies, disponível na parte inferior da página. Também é possível desativar os cookies através das configurações do seu navegador, porém, isso pode afetar o desempenho e algumas funcionalidades do nosso site.'
+                    'contactLabel' => 'Canal de privacidade',
+                    'contactEmail' => 'contato@maribe.arq.br'
                 ],
-                'usage' => [
-                    'title' => 'Uso das Informações',
-                    'intro' => 'As informações coletadas são utilizadas para:',
-                    'items' => [
-                        'Garantir a segurança e o bom funcionamento da plataforma (tokens CSRF, sessões);',
-                        'Lembrar suas preferências de idioma para melhorar sua experiência de navegação;',
-                        'Melhorar a usabilidade e funcionalidade do site;',
-                        'Cumprir obrigações legais e proteger a Maribe Arquitetura em caso de atividade maliciosa.'
+                'data' => [
+                    'title' => 'Quais dados tratamos',
+                    'paragraphs' => [
+                        'Os dados tratados variam conforme a forma como você utiliza o site.'
                     ],
-                    'sharing' => 'Nós não compartilhamos suas informações pessoais com terceiros, exceto em casos obrigatórios por lei ou para proteção de nossos direitos.'
+                    'items' => [
+                        ['title' => 'Contato, orçamento e proposta', 'description' => 'nome, e-mail, telefone, mensagem e informações sobre necessidades, imóvel, moradores, orçamento e projeto fornecidas por você.'],
+                        ['title' => 'Contrato', 'description' => 'dados de identificação e contratação, como CPF, RG, data de nascimento, endereços, informações do projeto e condições de pagamento, quando você utiliza esse formulário.'],
+                        ['title' => 'Segurança e navegação', 'description' => 'sessão técnica, endereço IP tratado de forma protegida para limitar abusos e sinais do navegador ou dispositivo utilizados na verificação de segurança.'],
+                        ['title' => 'Preferências', 'description' => 'sua escolha de privacidade e, quando autorizados, idioma, ajustes de acessibilidade e modo de visualização dos projetos.']
+                    ]
+                ],
+                'purposes' => [
+                    'title' => 'Por que utilizamos os dados',
+                    'paragraphs' => [
+                        'A Maribe utiliza apenas os dados adequados às finalidades descritas abaixo, conforme as bases legais previstas na legislação aplicável.'
+                    ],
+                    'items' => [
+                        ['title' => 'Atender solicitações e preparar propostas', 'description' => 'para responder ao seu contato e adotar medidas preliminares à possível contratação, a seu pedido.'],
+                        ['title' => 'Executar serviços e contratos', 'description' => 'para organizar o projeto, cumprir o que foi contratado e atender obrigações legais, fiscais e contábeis.'],
+                        ['title' => 'Proteger o site e os formulários', 'description' => 'para prevenir abuso, fraude e envios automatizados, além de resguardar direitos da Maribe e de terceiros.'],
+                        ['title' => 'Lembrar preferências opcionais', 'description' => 'com seu consentimento, para manter idioma, acessibilidade e visualização escolhidos em visitas futuras.']
+                    ]
+                ],
+                'sharing' => [
+                    'title' => 'Com quem os dados podem ser compartilhados',
+                    'paragraphs' => [
+                        'A Maribe não vende dados pessoais. O compartilhamento ocorre somente quando necessário para operar o site, atender solicitações, proteger os formulários ou cumprir obrigações.'
+                    ],
+                    'items' => [
+                        ['title' => 'Hostinger', 'description' => 'hospedagem do site e envio autenticado de e-mails.'],
+                        ['title' => 'Google e Gmail', 'description' => 'recebimento, armazenamento e organização das mensagens enviadas pelos formulários.'],
+                        ['title' => 'Cloudflare Turnstile', 'description' => 'verificação de segurança contra robôs e abuso, com tratamento de sinais técnicos como IP e características do navegador. A Maribe não envia ao Turnstile o conteúdo preenchido nos formulários.'],
+                        ['title' => 'unpkg', 'description' => 'entrega dos arquivos de ícones utilizados na interface, o que pode envolver o recebimento de dados técnicos da conexão.'],
+                        ['title' => 'Autoridades públicas', 'description' => 'quando houver obrigação legal, ordem válida ou necessidade de exercício regular de direitos.']
+                    ],
+                    'closing' => 'Alguns fornecedores podem processar dados fora do Brasil, conforme sua infraestrutura e suas regras de proteção de dados.'
+                ],
+                'access' => [
+                    'title' => 'Quem pode acessar os dados',
+                    'paragraphs' => [
+                        'Os dados pessoais são acessados somente pela responsável pela Maribe e, quando necessário, por prestador autorizado de suporte técnico, exclusivamente para manutenção, segurança, realização de testes e solução de problemas. Esse acesso é limitado ao necessário e deve observar deveres de confidencialidade e proteção dos dados.'
+                    ]
+                ],
+                'retention' => [
+                    'title' => 'Por quanto tempo conservamos os dados',
+                    'paragraphs' => [
+                        'Os dados são mantidos apenas pelo período necessário para cada finalidade e passam por revisão periódica.'
+                    ],
+                    'items' => [
+                        ['title' => 'Contatos que não se tornaram projetos', 'description' => 'até 12 meses após a última interação.'],
+                        ['title' => 'Propostas não aprovadas', 'description' => 'até 24 meses após a última interação.'],
+                        ['title' => 'Clientes, contratos e projetos realizados', 'description' => 'durante a relação com a Maribe e, depois, pelos prazos necessários ao cumprimento de obrigações legais, contábeis e ao exercício regular de direitos.'],
+                        ['title' => 'Registros técnicos de segurança', 'description' => 'pelo menor período necessário para prevenir abuso e investigar falhas.'],
+                        ['title' => 'Escolhas de privacidade', 'description' => 'por até 12 meses, salvo se você alterar sua preferência antes.']
+                    ]
+                ],
+                'rights' => [
+                    'title' => 'Seus direitos',
+                    'paragraphs' => [
+                        'Nos termos da legislação aplicável, você pode solicitar confirmação e acesso aos dados, correção, informação sobre compartilhamentos, anonimização, bloqueio, exclusão ou portabilidade quando cabíveis, além de revogar consentimentos e se opor a tratamentos nas hipóteses previstas em lei.',
+                        'Para proteger sua privacidade, poderemos pedir informações razoáveis para confirmar sua identidade antes de atender à solicitação.'
+                    ],
+                    'contactLabel' => 'Envie sua solicitação para',
+                    'contactEmail' => 'contato@maribe.arq.br'
+                ],
+                'technologies' => [
+                    'title' => 'Cookies e tecnologias semelhantes',
+                    'paragraphs' => [
+                        'O site utiliza duas categorias de tecnologias. As opcionais permanecem desativadas até que você faça sua escolha.'
+                    ],
+                    'items' => [
+                        ['title' => 'Essenciais', 'description' => 'necessárias para sessões, segurança dos formulários, proteção pelo Turnstile e registro da sua escolha de privacidade. Não podem ser desativadas pelo gerenciador.'],
+                        ['title' => 'Funcionais', 'description' => 'lembram idioma, ajustes de acessibilidade e visualização dos projetos. São opcionais e podem ser recusadas sem impedir o uso principal do site.']
+                    ],
+                    'closing' => 'Você pode alterar sua decisão a qualquer momento pelo link “preferências de privacidade” no rodapé. Ao retirar a autorização, os registros funcionais mantidos pelo site são removidos.'
                 ],
                 'security' => [
-                    'title' => 'Segurança dos Dados',
-                    'paragraph1' => 'A proteção dos seus dados é uma prioridade para a Maribe Arquitetura. Implementamos medidas de segurança apropriadas para garantir que suas informações estejam seguras e protegidas contra acessos não autorizados, alteração, divulgação ou destruição.',
-                    'paragraph2' => 'O acesso aos dados pessoais fornecidos é restrito a funcionários autorizados e todos eles estão comprometidos em manter a confidencialidade dessas informações.'
+                    'title' => 'Segurança',
+                    'paragraphs' => [
+                        'Adotamos medidas técnicas e organizacionais proporcionais ao contexto do site para reduzir riscos de acesso não autorizado, perda, alteração ou divulgação. Nenhum ambiente digital, entretanto, pode oferecer segurança absoluta.'
+                    ]
                 ],
                 'externalLinks' => [
-                    'title' => 'Links para Sites Externos',
-                    'description' => 'Nosso site pode conter links para sites externos que não são operados por nós. Esses links são disponibilizados para sua conveniência, mas não temos controle sobre o conteúdo ou as práticas de privacidade desses sites. Recomendamos que você leia as políticas de privacidade de qualquer site externo que visitar, já que não nos responsabilizamos por eventuais danos ou perdas decorrentes do uso desses links.'
-                ],
-                'responsibility' => [
-                    'title' => 'Responsabilidade e Crimes Digitais',
-                    'description' => 'A Maribe Arquitetura reserva-se o direito de monitorar e registrar atividades suspeitas que possam indicar o cometimento de crimes digitais, como fraudes, invasões e outros atos ilícitos. Em caso de atividades ilegais, poderemos compartilhar informações com as autoridades competentes para a devida investigação.'
-                ],
-                'intellectual' => [
-                    'title' => 'Propriedade Intelectual',
-                    'description' => 'Todo o conteúdo do nosso site, incluindo textos, imagens, gráficos e outros materiais, é protegido por leis de propriedade intelectual. O uso não autorizado de qualquer parte deste conteúdo pode resultar em ação legal. A reprodução de qualquer material sem autorização prévia é expressamente proibida.'
+                    'title' => 'Links externos',
+                    'paragraphs' => [
+                        'O site contém links para redes sociais e páginas operadas por terceiros. Ao acessá-los, passam a valer as práticas de privacidade desses serviços, que não são controladas pela Maribe.'
+                    ]
                 ],
                 'changes' => [
-                    'title' => 'Alterações nesta Política',
-                    'description' => 'A Maribe Arquitetura pode atualizar esta Política de Privacidade periodicamente, de modo a refletir melhorias no nosso site ou mudanças nas regulamentações aplicáveis. Sempre que houver modificações significativas, você será informado através do nosso site ou de outros canais de comunicação.'
+                    'title' => 'Alterações nesta política',
+                    'paragraphs' => [
+                        'Esta política pode ser atualizada para refletir mudanças no site, nos serviços ou na legislação. Quando uma alteração afetar escolhas opcionais, o site solicitará uma nova decisão.'
+                    ]
                 ]
             ]
         ],
@@ -488,7 +546,7 @@ $allTranslations = [
                 'carpentry' => 'Pensa em fazer móveis com marcenaria ou planejados?',
                 'additionalInfo' => 'Se houver alguma dúvida ou informação a acrescentar, comente aqui!',
                 'additionalInfoPlaceholder' => 'Suas dúvidas e outras informações vêm aqui :)',
-                'privacy' => 'Eu concordo com o envio dos dados segundo a <a href=":privacyUrl">política de privacidade</a> da Maribe Arquitetura.',
+                'privacy' => 'Li e compreendi a <a href=":privacyUrl">política de privacidade</a> e estou ciente do uso dos meus dados para atender a esta solicitação.',
                 'submit' => 'Enviar mensagem',
             ]
         ],
@@ -514,7 +572,7 @@ $allTranslations = [
                 'paymentMethod' => 'Qual a forma de pagamento escolhida?',
                 'paymentMethodPlaceholder' => 'À vista; Sinal + \'x\' parcelas...',
                 'paymentMethodExamples' => 'Exemplos: "Entrada de R$ 3.000 e o restante parcelado no cartão" ou "Parcelado no cartão".',
-                'privacy' => 'Eu concordo com o envio dos dados segundo a <a href=":privacyUrl">política de privacidade</a> da Maribe Arquitetura.',
+                'privacy' => 'Li e compreendi a <a href=":privacyUrl">política de privacidade</a> e estou ciente do uso dos meus dados para atender a esta solicitação.',
                 'submit' => 'Enviar mensagem',
                 'dataExplanation' => 'Por que precisamos desses dados?',
                 'dataExplanationText' => 'Os dados de CPF, RG e endereço são necessários para o preenchimento correto do contrato e para a organização da gestão interna do escritório. Essas informações são essenciais para garantir a formalização adequada do acordo entre as partes.',
@@ -549,21 +607,22 @@ $allTranslations = [
             'metaDescription' => 'Maribe Arquitetura is an architecture and urban planning firm based in Recife, Pernambuco, focused on residential architecture, commercial architecture, and consulting.'
         ],
 
-        // Cookie Popup
+        // Privacy preferences
         'cookiePopup' => [
-            'title' => 'Manage Cookies 🍪',
-            'description' => 'We use cookies and similar technologies to improve your browsing experience. You can choose which types of cookies you wish to accept.',
+            'title' => 'Privacy preferences',
+            'description' => 'We use essential technologies for security and operation. With your choice, we can also remember language, accessibility, and viewing preferences.',
             'essential' => [
-                'title' => 'Essential Cookies',
-                'required' => '(Required)',
-                'description' => 'Necessary for the basic functioning of the website. Include security (CSRF tokens) and sessions.'
+                'title' => 'Essential technologies',
+                'required' => '(always active)',
+                'description' => 'They maintain sessions, protect forms, validate security, and record your privacy choice.'
             ],
             'functional' => [
-                'title' => 'Functionality Cookies',
-                'description' => 'Allow the website to remember your preferences, such as chosen language, to improve your experience.'
+                'title' => 'Functional preferences',
+                'description' => 'They allow us to remember your language, accessibility settings, and project viewing mode on future visits.'
             ],
             'privacyPolicy' => 'Privacy Policy',
-            'acceptAll' => 'Accept all',
+            'rejectOptional' => 'Reject optional',
+            'acceptOptional' => 'Accept optional',
             'savePreferences' => 'Save preferences'
         ],
 
@@ -595,7 +654,7 @@ $allTranslations = [
                 'subjectOtherPlaceholder' => 'Describe the subject',
                 'message' => 'Message',
                 'messagePlaceholder' => 'Type your message here',
-                'privacy' => 'I agree to the submission of data according to the <a href=":privacyUrl">privacy policy</a> of Maribe Arquitetura.',
+                'privacy' => 'I have read and understood the <a href=":privacyUrl">privacy policy</a> and acknowledge how my data will be used to handle this request.',
                 'submit' => 'Send message'
             ],
             'contactInfo' => [
@@ -627,7 +686,7 @@ $allTranslations = [
             'phone' => 'Please enter a valid phone number.',
             'cpf' => 'Invalid CPF. Please check the digits provided.',
             'rg' => 'Invalid RG. Please check the digits provided.',
-            'privacy' => 'You must agree to the privacy policy.',
+            'privacy' => 'Confirm that you have read and understood the privacy policy.',
             'formError' => 'Please correct the errors in the form before submitting.',
             'subjectOther' => 'Please describe the subject (minimum 3 characters).',
             'minLength' => 'This field must have at least :min characters.',
@@ -694,7 +753,7 @@ $allTranslations = [
                 'objective' => 'What is your goal with this project?',
                 'objectivePlaceholder' => 'Tell us here...',
                 'objectiveHint' => 'Describe the changes you plan to make in your space, what you plan to build, and the level of intervention needed, if there are renovations.',
-                'privacy' => 'I agree to the submission of data according to the <a href=":privacyUrl">privacy policy</a> of Maribe Arquitetura.',
+                'privacy' => 'I have read and understood the <a href=":privacyUrl">privacy policy</a> and acknowledge how my data will be used to handle this request.',
                 'submit' => 'Send message'
             ]
         ],
@@ -879,7 +938,8 @@ $allTranslations = [
             'businessHours' => 'Monday to Friday 8am to 7pm<br>Saturday 8am to 12pm',
             'rights' => 'all rights reserved',
             'madeBy' => 'made with 🧡 by marcos tavares',
-            'privacyPolicy' => 'privacy policy'
+            'privacyPolicy' => 'privacy policy',
+            'privacyPreferences' => 'privacy preferences'
         ],
 
         // 404 Page
@@ -894,57 +954,113 @@ $allTranslations = [
         // Privacy Policy Page
         'privacy' => [
             'title' => 'privacy policy',
-            'metaDescription' => 'Maribe Arquitetura privacy policy. Learn how we collect, use, and protect your personal information.',
-            'description' => 'We value the trust you place in us and are committed to protecting your privacy and personal data. This Privacy Policy describes how we collect, use, and protect your information while you browse our website.',
+            'metaDescription' => 'Learn how Maribe Arquitetura collects, uses, protects, and retains personal data through its website and forms.',
+            'description' => 'This policy clearly explains how Maribe handles personal data while you browse the website, submit forms, and use its services.',
             'lastUpdate' => 'Last updated',
             'sections' => [
-                'collection' => [
-                    'title' => 'Information Collection',
-                    'intro' => 'Maribe Arquitetura uses cookies and similar technologies to improve your browsing experience. You can choose which types of cookies you wish to accept through our cookie manager.',
-                    'cookieTypes' => 'Types of Cookies Used:',
-                    'essential' => [
-                        'title' => 'Essential Cookies (Required)',
-                        'description' => 'Necessary for the basic functioning of the website. Include security tokens (CSRF) for form protection and temporary sessions. These cookies cannot be disabled, as they are essential for the security and functioning of the website.'
+                'controller' => [
+                    'title' => 'Who is responsible for the data',
+                    'paragraphs' => [
+                        'The person responsible for decisions about the processing of personal data carried out by Maribe Arquitetura is Nathalia Ribeiro.',
+                        'For questions or requests related to privacy, please contact us through the channel below.'
                     ],
-                    'functional' => [
-                        'title' => 'Functionality Cookies',
-                        'description' => 'Allow the website to remember your preferences, such as the chosen language (Portuguese, English, or Spanish), for a period of 1 week. These cookies improve your experience by avoiding the need to choose the language again on each visit.'
-                    ],
-                    'important' => 'Important:',
-                    'importantText' => 'We do not collect your IP address, information about your browser, or personally identifiable data through cookies. The data collected is used exclusively to improve the website functionality and your browsing experience.',
-                    'management' => 'You can manage your cookie preferences at any time through our cookie manager, available at the bottom of the page. It is also possible to disable cookies through your browser settings, however, this may affect the performance and some functionalities of our website.'
+                    'contactLabel' => 'Privacy contact',
+                    'contactEmail' => 'contato@maribe.arq.br'
                 ],
-                'usage' => [
-                    'title' => 'Use of Information',
-                    'intro' => 'The information collected is used to:',
-                    'items' => [
-                        'Ensure the security and proper functioning of the platform (CSRF tokens, sessions);',
-                        'Remember your language preferences to improve your browsing experience;',
-                        'Improve the usability and functionality of the website;',
-                        'Comply with legal obligations and protect Maribe Arquitetura in case of malicious activity.'
+                'data' => [
+                    'title' => 'What data we handle',
+                    'paragraphs' => [
+                        'The data we handle depends on how you use the website.'
                     ],
-                    'sharing' => 'We do not share your personal information with third parties, except in cases required by law or to protect our rights.'
+                    'items' => [
+                        ['title' => 'Contact, budget, and proposal', 'description' => 'your name, email address, phone number, message, and information you provide about your needs, property, residents, budget, and project.'],
+                        ['title' => 'Contract', 'description' => 'identification and contracting data such as Brazilian taxpayer and identity numbers, date of birth, addresses, project information, and payment terms when you use this form.'],
+                        ['title' => 'Security and browsing', 'description' => 'technical session data, an IP address handled in a protected form to limit abuse, and browser or device signals used for security checks.'],
+                        ['title' => 'Preferences', 'description' => 'your privacy choice and, when authorized, language, accessibility settings, and project viewing mode.']
+                    ]
+                ],
+                'purposes' => [
+                    'title' => 'Why we use the data',
+                    'paragraphs' => [
+                        'Maribe uses only the data appropriate for the purposes below, relying on the legal bases provided by applicable law.'
+                    ],
+                    'items' => [
+                        ['title' => 'Respond to requests and prepare proposals', 'description' => 'to answer your message and take steps, at your request, before a possible contract.'],
+                        ['title' => 'Provide services and perform contracts', 'description' => 'to organize the project, fulfill the contract, and comply with legal, tax, and accounting obligations.'],
+                        ['title' => 'Protect the website and forms', 'description' => 'to prevent abuse, fraud, and automated submissions, and to protect the rights of Maribe and third parties.'],
+                        ['title' => 'Remember optional preferences', 'description' => 'with your consent, to retain your chosen language, accessibility settings, and viewing mode for future visits.']
+                    ]
+                ],
+                'sharing' => [
+                    'title' => 'Who may receive the data',
+                    'paragraphs' => [
+                        'Maribe does not sell personal data. Data is shared only when necessary to operate the website, handle requests, protect forms, or comply with obligations.'
+                    ],
+                    'items' => [
+                        ['title' => 'Hostinger', 'description' => 'website hosting and authenticated email delivery.'],
+                        ['title' => 'Google and Gmail', 'description' => 'receipt, storage, and organization of messages submitted through the forms.'],
+                        ['title' => 'Cloudflare Turnstile', 'description' => 'bot and abuse prevention using technical signals such as IP address and browser characteristics. Maribe does not send the form contents to Turnstile.'],
+                        ['title' => 'unpkg', 'description' => 'delivery of the icon files used by the interface, which may involve receiving technical connection data.'],
+                        ['title' => 'Public authorities', 'description' => 'when required by law, a valid order, or the need to establish, exercise, or defend legal rights.']
+                    ],
+                    'closing' => 'Some providers may process data outside Brazil according to their infrastructure and data protection rules.'
+                ],
+                'access' => [
+                    'title' => 'Who can access the data',
+                    'paragraphs' => [
+                        'Personal data may be accessed only by the person responsible for Maribe and, when necessary, by an authorized technical support provider, exclusively for maintenance, security, testing, and troubleshooting. Access is limited to what is necessary and is subject to confidentiality and data protection duties.'
+                    ]
+                ],
+                'retention' => [
+                    'title' => 'How long we retain the data',
+                    'paragraphs' => [
+                        'Data is kept only for as long as necessary for each purpose and is reviewed periodically.'
+                    ],
+                    'items' => [
+                        ['title' => 'Contacts that do not become projects', 'description' => 'up to 12 months after the last interaction.'],
+                        ['title' => 'Unapproved proposals', 'description' => 'up to 24 months after the last interaction.'],
+                        ['title' => 'Clients, contracts, and completed projects', 'description' => 'during the relationship with Maribe and afterward for the periods required to comply with legal and accounting obligations and to establish, exercise, or defend legal rights.'],
+                        ['title' => 'Technical security records', 'description' => 'for the shortest period necessary to prevent abuse and investigate failures.'],
+                        ['title' => 'Privacy choices', 'description' => 'for up to 12 months unless you change your preference earlier.']
+                    ]
+                ],
+                'rights' => [
+                    'title' => 'Your rights',
+                    'paragraphs' => [
+                        'Under applicable law, you may request confirmation and access, correction, information about sharing, anonymization, blocking, deletion, or portability when applicable. You may also withdraw consent and object to processing in the circumstances provided by law.',
+                        'To protect your privacy, we may request reasonable information to verify your identity before responding.'
+                    ],
+                    'contactLabel' => 'Send your request to',
+                    'contactEmail' => 'contato@maribe.arq.br'
+                ],
+                'technologies' => [
+                    'title' => 'Cookies and similar technologies',
+                    'paragraphs' => [
+                        'The website uses two categories of technology. Optional technologies remain disabled until you make a choice.'
+                    ],
+                    'items' => [
+                        ['title' => 'Essential', 'description' => 'required for sessions, form security, Turnstile protection, and recording your privacy choice. They cannot be disabled in the preference manager.'],
+                        ['title' => 'Functional', 'description' => 'remember language, accessibility settings, and project viewing mode. They are optional and may be rejected without preventing the main use of the website.']
+                    ],
+                    'closing' => 'You may change your decision at any time through the “privacy preferences” link in the footer. When permission is withdrawn, functional records maintained by the website are removed.'
                 ],
                 'security' => [
-                    'title' => 'Data Security',
-                    'paragraph1' => 'The protection of your data is a priority for Maribe Arquitetura. We implement appropriate security measures to ensure that your information is secure and protected against unauthorized access, alteration, disclosure, or destruction.',
-                    'paragraph2' => 'Access to the personal data provided is restricted to authorized employees and all of them are committed to maintaining the confidentiality of this information.'
+                    'title' => 'Security',
+                    'paragraphs' => [
+                        'We use technical and organizational measures appropriate to the website context to reduce the risk of unauthorized access, loss, alteration, or disclosure. However, no digital environment can offer absolute security.'
+                    ]
                 ],
                 'externalLinks' => [
-                    'title' => 'Links to External Sites',
-                    'description' => 'Our website may contain links to external sites that are not operated by us. These links are provided for your convenience, but we have no control over the content or privacy practices of these sites. We recommend that you read the privacy policies of any external site you visit, as we are not responsible for any damages or losses resulting from the use of these links.'
-                ],
-                'responsibility' => [
-                    'title' => 'Responsibility and Digital Crimes',
-                    'description' => 'Maribe Arquitetura reserves the right to monitor and record suspicious activities that may indicate the commission of digital crimes, such as fraud, intrusions, and other illegal acts. In case of illegal activities, we may share information with the competent authorities for proper investigation.'
-                ],
-                'intellectual' => [
-                    'title' => 'Intellectual Property',
-                    'description' => 'All content on our website, including texts, images, graphics, and other materials, is protected by intellectual property laws. Unauthorized use of any part of this content may result in legal action. Reproduction of any material without prior authorization is expressly prohibited.'
+                    'title' => 'External links',
+                    'paragraphs' => [
+                        'The website contains links to social networks and pages operated by third parties. When you visit them, the privacy practices of those services apply and are not controlled by Maribe.'
+                    ]
                 ],
                 'changes' => [
-                    'title' => 'Changes to this Policy',
-                    'description' => 'Maribe Arquitetura may update this Privacy Policy periodically to reflect improvements on our website or changes in applicable regulations. Whenever there are significant modifications, you will be informed through our website or other communication channels.'
+                    'title' => 'Changes to this policy',
+                    'paragraphs' => [
+                        'This policy may be updated to reflect changes to the website, services, or the law. When a change affects optional choices, the website will ask you to decide again.'
+                    ]
                 ]
             ]
         ],
@@ -982,7 +1098,7 @@ $allTranslations = [
                 'carpentry' => 'Do you plan to make furniture with carpentry or custom-made?',
                 'additionalInfo' => 'If you have any questions or additional information, comment here!',
                 'additionalInfoPlaceholder' => 'Your questions and other information go here :)',
-                'privacy' => 'I agree to the submission of data according to the <a href=":privacyUrl">privacy policy</a> of Maribe Arquitetura.',
+                'privacy' => 'I have read and understood the <a href=":privacyUrl">privacy policy</a> and acknowledge how my data will be used to handle this request.',
                 'submit' => 'Request a quote'
             ]
         ],
@@ -1008,7 +1124,7 @@ $allTranslations = [
                 'paymentMethod' => 'What is the chosen payment method?',
                 'paymentMethodPlaceholder' => 'Cash; Down payment + \'x\' installments...',
                 'paymentMethodExamples' => 'Examples: "Down payment of BRL 3,000 and the rest on card" or "Paid in installments on the card".',
-                'privacy' => 'I agree to the submission of data according to the <a href=":privacyUrl">privacy policy</a> of Maribe Arquitetura.',
+                'privacy' => 'I have read and understood the <a href=":privacyUrl">privacy policy</a> and acknowledge how my data will be used to handle this request.',
                 'submit' => 'Send message',
                 'dataExplanation' => 'Why do we need this data?',
                 'dataExplanationText' => 'CPF, RG, and address data are necessary for the correct completion of the contract and for organizing the internal management of the office. This information is essential to ensure the proper formalization of the agreement between the parties.'
@@ -1043,21 +1159,22 @@ $allTranslations = [
             'metaDescription' => 'Maribe Arquitetura es un estudio de arquitectura y urbanismo con sede en Recife, Pernambuco, enfocado en arquitectura residencial, arquitectura comercial y consultorías.'
         ],
 
-        // Popup de Cookies
+        // Preferencias de privacidad
         'cookiePopup' => [
-            'title' => 'Gestionar Cookies 🍪',
-            'description' => 'Utilizamos cookies y tecnologías similares para mejorar tu experiencia de navegación. Puedes elegir qué tipos de cookies deseas aceptar.',
+            'title' => 'Preferencias de privacidad',
+            'description' => 'Usamos tecnologías esenciales para la seguridad y el funcionamiento. Con tu elección, también podemos recordar el idioma, la accesibilidad y la visualización.',
             'essential' => [
-                'title' => 'Cookies Esenciales',
-                'required' => '(Obligatorio)',
-                'description' => 'Necesarios para el funcionamiento básico del sitio web. Incluyen seguridad (tokens CSRF) y sesiones.'
+                'title' => 'Tecnologías esenciales',
+                'required' => '(siempre activas)',
+                'description' => 'Mantienen las sesiones, protegen los formularios, validan la seguridad y registran tu elección de privacidad.'
             ],
             'functional' => [
-                'title' => 'Cookies de Funcionalidad',
-                'description' => 'Permiten que el sitio web recuerde tus preferencias, como el idioma elegido, para mejorar tu experiencia.'
+                'title' => 'Preferencias funcionales',
+                'description' => 'Permiten recordar el idioma, los ajustes de accesibilidad y la forma de visualizar los proyectos en próximas visitas.'
             ],
             'privacyPolicy' => 'Política de Privacidad',
-            'acceptAll' => 'Aceptar todos',
+            'rejectOptional' => 'Rechazar opcionales',
+            'acceptOptional' => 'Aceptar opcionales',
             'savePreferences' => 'Guardar preferencias'
         ],
 
@@ -1089,7 +1206,7 @@ $allTranslations = [
                 'subjectOtherPlaceholder' => 'Describa el asunto',
                 'message' => 'Mensaje',
                 'messagePlaceholder' => 'Escribe tu mensaje aquí',
-                'privacy' => 'Acepto el envío de datos de acuerdo con la <a href=":privacyUrl">política de privacidad</a> de Maribe Arquitetura.',
+                'privacy' => 'He leído y comprendido la <a href=":privacyUrl">política de privacidad</a> y conozco cómo se usarán mis datos para atender esta solicitud.',
                 'submit' => 'Enviar mensaje'
             ],
             'contactInfo' => [
@@ -1121,7 +1238,7 @@ $allTranslations = [
             'phone' => 'Por favor, introduce un número de teléfono válido.',
             'cpf' => 'CPF inválido. Por favor, revisa los dígitos informados.',
             'rg' => 'RG inválido. Revisa los dígitos informados.',
-            'privacy' => 'Debes aceptar la política de privacidad.',
+            'privacy' => 'Confirma que has leído y comprendido la política de privacidad.',
             'formError' => 'Por favor, corrige los errores del formulario antes de enviar.',
             'subjectOther' => 'Por favor, describe el asunto (mínimo 3 caracteres).',
             'minLength' => 'Este campo debe tener al menos :min caracteres.',
@@ -1188,7 +1305,7 @@ $allTranslations = [
                 'objective' => '¿Cuál es tu objetivo con este proyecto?',
                 'objectivePlaceholder' => 'Cuéntanos aquí...',
                 'objectiveHint' => 'Describe los cambios que pretendes hacer en tu espacio, lo que planeas construir y el nivel de intervención necesario, en caso de reformas.',
-                'privacy' => 'Acepto el envío de datos de acuerdo con la <a href=":privacyUrl">política de privacidad</a> de Maribe Arquitetura.',
+                'privacy' => 'He leído y comprendido la <a href=":privacyUrl">política de privacidad</a> y conozco cómo se usarán mis datos para atender esta solicitud.',
                 'submit' => 'Enviar mensaje'
             ]
         ],
@@ -1397,7 +1514,8 @@ $allTranslations = [
             'businessHours' => 'Lunes a Viernes de 8h a 19h<br>Sábado de 8h a 12h',
             'rights' => 'todos los derechos reservados',
             'madeBy' => 'hecho con 🧡 por marcos tavares',
-            'privacyPolicy' => 'política de privacidad'
+            'privacyPolicy' => 'política de privacidad',
+            'privacyPreferences' => 'preferencias de privacidad'
         ],
 
         // Página 404
@@ -1412,57 +1530,113 @@ $allTranslations = [
         // Página Política de Privacidad
         'privacy' => [
             'title' => 'política de privacidad',
-            'metaDescription' => 'Política de privacidad de Maribe Arquitetura. Conoce cómo recopilamos, usamos y protegemos tu información personal.',
-            'description' => 'Valoramos la confianza que depositas en nosotros y estamos comprometidos a proteger tu privacidad y datos personales. Esta Política de Privacidad describe cómo recopilamos, usamos y protegemos tu información mientras navegas por nuestro sitio web.',
+            'metaDescription' => 'Conoce cómo Maribe Arquitetura recopila, utiliza, protege y conserva datos personales en su sitio web y formularios.',
+            'description' => 'Esta política explica claramente cómo Maribe trata los datos personales durante la navegación, el envío de formularios y la prestación de sus servicios.',
             'lastUpdate' => 'Última actualización',
             'sections' => [
-                'collection' => [
-                    'title' => 'Recopilación de Información',
-                    'intro' => 'Maribe Arquitetura utiliza cookies y tecnologías similares para mejorar tu experiencia de navegación. Puedes elegir qué tipos de cookies deseas aceptar a través de nuestro gestor de cookies.',
-                    'cookieTypes' => 'Tipos de Cookies Utilizados:',
-                    'essential' => [
-                        'title' => 'Cookies Esenciales (Obligatorios)',
-                        'description' => 'Necesarios para el funcionamiento básico del sitio web. Incluyen tokens de seguridad (CSRF) para protección de formularios y sesiones temporales. Estas cookies no pueden desactivarse, ya que son esenciales para la seguridad y funcionamiento del sitio web.'
+                'controller' => [
+                    'title' => 'Quién es responsable de los datos',
+                    'paragraphs' => [
+                        'La responsable de las decisiones sobre el tratamiento de datos personales realizado por Maribe Arquitetura es Nathalia Ribeiro.',
+                        'Para preguntas o solicitudes relacionadas con la privacidad, ponte en contacto a través del canal indicado a continuación.'
                     ],
-                    'functional' => [
-                        'title' => 'Cookies de Funcionalidad',
-                        'description' => 'Permiten que el sitio web recuerde tus preferencias, como el idioma elegido (portugués, inglés o español), por un período de 1 semana. Estas cookies mejoran tu experiencia al evitar que necesites elegir el idioma nuevamente en cada visita.'
-                    ],
-                    'important' => 'Importante:',
-                    'importantText' => 'No recopilamos tu dirección IP, información sobre tu navegador o datos personales identificables a través de cookies. Los datos recopilados se utilizan exclusivamente para mejorar la funcionalidad del sitio web y tu experiencia de navegación.',
-                    'management' => 'Puedes gestionar tus preferencias de cookies en cualquier momento a través de nuestro gestor de cookies, disponible en la parte inferior de la página. También es posible desactivar las cookies a través de la configuración de tu navegador, sin embargo, esto puede afectar el rendimiento y algunas funcionalidades de nuestro sitio web.'
+                    'contactLabel' => 'Canal de privacidad',
+                    'contactEmail' => 'contato@maribe.arq.br'
                 ],
-                'usage' => [
-                    'title' => 'Uso de la Información',
-                    'intro' => 'La información recopilada se utiliza para:',
-                    'items' => [
-                        'Garantizar la seguridad y el buen funcionamiento de la plataforma (tokens CSRF, sesiones);',
-                        'Recordar tus preferencias de idioma para mejorar tu experiencia de navegación;',
-                        'Mejorar la usabilidad y funcionalidad del sitio web;',
-                        'Cumplir con obligaciones legales y proteger a Maribe Arquitetura en caso de actividad maliciosa.'
+                'data' => [
+                    'title' => 'Qué datos tratamos',
+                    'paragraphs' => [
+                        'Los datos tratados varían según la forma en que utilizas el sitio.'
                     ],
-                    'sharing' => 'No compartimos tu información personal con terceros, excepto en casos obligatorios por ley o para protección de nuestros derechos.'
+                    'items' => [
+                        ['title' => 'Contacto, presupuesto y propuesta', 'description' => 'nombre, correo electrónico, teléfono, mensaje e información sobre tus necesidades, inmueble, residentes, presupuesto y proyecto proporcionada por ti.'],
+                        ['title' => 'Contrato', 'description' => 'datos de identificación y contratación, como CPF, RG, fecha de nacimiento, direcciones, información del proyecto y condiciones de pago, cuando utilizas este formulario.'],
+                        ['title' => 'Seguridad y navegación', 'description' => 'sesión técnica, dirección IP tratada de forma protegida para limitar abusos y señales del navegador o dispositivo utilizadas en verificaciones de seguridad.'],
+                        ['title' => 'Preferencias', 'description' => 'tu elección de privacidad y, cuando lo autorizas, el idioma, los ajustes de accesibilidad y el modo de visualización de proyectos.']
+                    ]
+                ],
+                'purposes' => [
+                    'title' => 'Por qué utilizamos los datos',
+                    'paragraphs' => [
+                        'Maribe utiliza únicamente los datos adecuados para las finalidades que se describen a continuación, conforme a las bases legales previstas por la legislación aplicable.'
+                    ],
+                    'items' => [
+                        ['title' => 'Atender solicitudes y preparar propuestas', 'description' => 'para responder a tu contacto y adoptar, a tu pedido, medidas previas a una posible contratación.'],
+                        ['title' => 'Prestar servicios y ejecutar contratos', 'description' => 'para organizar el proyecto, cumplir lo contratado y atender obligaciones legales, fiscales y contables.'],
+                        ['title' => 'Proteger el sitio y los formularios', 'description' => 'para prevenir abusos, fraudes y envíos automatizados, y proteger los derechos de Maribe y de terceros.'],
+                        ['title' => 'Recordar preferencias opcionales', 'description' => 'con tu consentimiento, para conservar el idioma, la accesibilidad y la visualización elegidos en futuras visitas.']
+                    ]
+                ],
+                'sharing' => [
+                    'title' => 'Con quién se pueden compartir los datos',
+                    'paragraphs' => [
+                        'Maribe no vende datos personales. Solo se comparten cuando es necesario para operar el sitio, atender solicitudes, proteger los formularios o cumplir obligaciones.'
+                    ],
+                    'items' => [
+                        ['title' => 'Hostinger', 'description' => 'alojamiento del sitio y envío autenticado de correos electrónicos.'],
+                        ['title' => 'Google y Gmail', 'description' => 'recepción, almacenamiento y organización de los mensajes enviados mediante los formularios.'],
+                        ['title' => 'Cloudflare Turnstile', 'description' => 'protección contra robots y abusos mediante señales técnicas como la dirección IP y las características del navegador. Maribe no envía a Turnstile el contenido de los formularios.'],
+                        ['title' => 'unpkg', 'description' => 'entrega de los archivos de iconos utilizados en la interfaz, lo que puede implicar la recepción de datos técnicos de la conexión.'],
+                        ['title' => 'Autoridades públicas', 'description' => 'cuando exista una obligación legal, una orden válida o la necesidad de ejercer o defender derechos.']
+                    ],
+                    'closing' => 'Algunos proveedores pueden tratar datos fuera de Brasil según su infraestructura y sus normas de protección de datos.'
+                ],
+                'access' => [
+                    'title' => 'Quién puede acceder a los datos',
+                    'paragraphs' => [
+                        'Solo la responsable de Maribe puede acceder a los datos personales y, cuando sea necesario, un proveedor autorizado de soporte técnico, exclusivamente para tareas de mantenimiento, seguridad, pruebas y resolución de problemas. El acceso se limita a lo necesario y debe cumplir con los deberes de confidencialidad y protección de datos.'
+                    ]
+                ],
+                'retention' => [
+                    'title' => 'Durante cuánto tiempo conservamos los datos',
+                    'paragraphs' => [
+                        'Los datos se conservan únicamente durante el tiempo necesario para cada finalidad y se revisan periódicamente.'
+                    ],
+                    'items' => [
+                        ['title' => 'Contactos que no se convierten en proyectos', 'description' => 'hasta 12 meses después de la última interacción.'],
+                        ['title' => 'Propuestas no aprobadas', 'description' => 'hasta 24 meses después de la última interacción.'],
+                        ['title' => 'Clientes, contratos y proyectos realizados', 'description' => 'durante la relación con Maribe y, posteriormente, durante los plazos necesarios para cumplir obligaciones legales y contables y para ejercer o defender derechos.'],
+                        ['title' => 'Registros técnicos de seguridad', 'description' => 'durante el período mínimo necesario para prevenir abusos e investigar fallos.'],
+                        ['title' => 'Elecciones de privacidad', 'description' => 'hasta 12 meses, salvo que cambies tu preferencia antes.']
+                    ]
+                ],
+                'rights' => [
+                    'title' => 'Tus derechos',
+                    'paragraphs' => [
+                        'De acuerdo con la legislación aplicable, puedes solicitar confirmación y acceso, corrección, información sobre comunicaciones, anonimización, bloqueo, eliminación o portabilidad cuando corresponda. También puedes retirar el consentimiento y oponerte al tratamiento en los casos previstos por la ley.',
+                        'Para proteger tu privacidad, podemos solicitar información razonable para verificar tu identidad antes de responder.'
+                    ],
+                    'contactLabel' => 'Envía tu solicitud a',
+                    'contactEmail' => 'contato@maribe.arq.br'
+                ],
+                'technologies' => [
+                    'title' => 'Cookies y tecnologías similares',
+                    'paragraphs' => [
+                        'El sitio utiliza dos categorías de tecnologías. Las opcionales permanecen desactivadas hasta que tomes una decisión.'
+                    ],
+                    'items' => [
+                        ['title' => 'Esenciales', 'description' => 'necesarias para las sesiones, la seguridad de los formularios, la protección de Turnstile y el registro de tu elección de privacidad. No pueden desactivarse en el gestor.'],
+                        ['title' => 'Funcionales', 'description' => 'recuerdan el idioma, los ajustes de accesibilidad y el modo de visualización de proyectos. Son opcionales y pueden rechazarse sin impedir el uso principal del sitio.']
+                    ],
+                    'closing' => 'Puedes cambiar tu decisión en cualquier momento mediante el enlace “preferencias de privacidad” del pie de página. Al retirar el permiso, se eliminan los registros funcionales mantenidos por el sitio.'
                 ],
                 'security' => [
-                    'title' => 'Seguridad de los Datos',
-                    'paragraph1' => 'La protección de tus datos es una prioridad para Maribe Arquitetura. Implementamos medidas de seguridad apropiadas para garantizar que tu información esté segura y protegida contra accesos no autorizados, alteración, divulgación o destrucción.',
-                    'paragraph2' => 'El acceso a los datos personales proporcionados está restringido a empleados autorizados y todos ellos están comprometidos a mantener la confidencialidad de esta información.'
+                    'title' => 'Seguridad',
+                    'paragraphs' => [
+                        'Aplicamos medidas técnicas y organizativas adecuadas al contexto del sitio para reducir los riesgos de acceso no autorizado, pérdida, alteración o divulgación. Sin embargo, ningún entorno digital puede ofrecer seguridad absoluta.'
+                    ]
                 ],
                 'externalLinks' => [
-                    'title' => 'Enlaces a Sitios Externos',
-                    'description' => 'Nuestro sitio web puede contener enlaces a sitios externos que no son operados por nosotros. Estos enlaces se proporcionan para tu conveniencia, pero no tenemos control sobre el contenido o las prácticas de privacidad de estos sitios. Recomendamos que leas las políticas de privacidad de cualquier sitio externo que visites, ya que no nos responsabilizamos por daños o pérdidas derivados del uso de estos enlaces.'
-                ],
-                'responsibility' => [
-                    'title' => 'Responsabilidad y Delitos Digitales',
-                    'description' => 'Maribe Arquitetura se reserva el derecho de monitorear y registrar actividades sospechosas que puedan indicar la comisión de delitos digitales, como fraudes, intrusiones y otros actos ilícitos. En caso de actividades ilegales, podemos compartir información con las autoridades competentes para la debida investigación.'
-                ],
-                'intellectual' => [
-                    'title' => 'Propiedad Intelectual',
-                    'description' => 'Todo el contenido de nuestro sitio web, incluidos textos, imágenes, gráficos y otros materiales, está protegido por leyes de propiedad intelectual. El uso no autorizado de cualquier parte de este contenido puede resultar en acción legal. La reproducción de cualquier material sin autorización previa está expresamente prohibida.'
+                    'title' => 'Enlaces externos',
+                    'paragraphs' => [
+                        'El sitio contiene enlaces a redes sociales y páginas operadas por terceros. Al acceder a ellos, se aplican las prácticas de privacidad de esos servicios, que Maribe no controla.'
+                    ]
                 ],
                 'changes' => [
-                    'title' => 'Cambios en esta Política',
-                    'description' => 'Maribe Arquitetura puede actualizar esta Política de Privacidad periódicamente para reflejar mejoras en nuestro sitio web o cambios en las regulaciones aplicables. Siempre que haya modificaciones significativas, serás informado a través de nuestro sitio web u otros canales de comunicación.'
+                    'title' => 'Cambios en esta política',
+                    'paragraphs' => [
+                        'Esta política puede actualizarse para reflejar cambios en el sitio, los servicios o la legislación. Cuando un cambio afecte a decisiones opcionales, el sitio te pedirá que elijas nuevamente.'
+                    ]
                 ]
             ]
         ],
@@ -1501,7 +1675,7 @@ $allTranslations = [
                 'carpentry' => '¿Piensas hacer muebles con carpintería o a medida?',
                 'additionalInfo' => 'Si tienes alguna duda o información adicional, coméntala aquí.',
                 'additionalInfoPlaceholder' => 'Tus dudas e información adicional van aquí :)',
-                'privacy' => 'Acepto el envío de datos de acuerdo con la <a href=":privacyUrl">política de privacidad</a> de Maribe Arquitetura.',
+                'privacy' => 'He leído y comprendido la <a href=":privacyUrl">política de privacidad</a> y conozco cómo se usarán mis datos para atender esta solicitud.',
                 'submit' => 'Enviar mensaje'
             ]
         ],
@@ -1527,7 +1701,7 @@ $allTranslations = [
                 'paymentMethod' => '¿Cuál es la forma de pago elegida?',
                 'paymentMethodPlaceholder' => 'Al contado; Anticipo + “x” cuotas...',
                 'paymentMethodExamples' => 'Por ejemplo: "Pago inicial de R$ 3.000 y el resto en tarjeta" o "En cuotas con tarjeta".',
-                'privacy' => 'Acepto el envío de datos de acuerdo con la <a href=":privacyUrl">política de privacidad</a> de Maribe Arquitetura.',
+                'privacy' => 'He leído y comprendido la <a href=":privacyUrl">política de privacidad</a> y conozco cómo se usarán mis datos para atender esta solicitud.',
                 'submit' => 'Enviar mensaje',
                 'dataExplanation' => '¿Por qué necesitamos estos datos?',
                 'dataExplanationText' => 'Los datos de CPF, RG y dirección son necesarios para el correcto cumplimiento del contrato y para organizar la gestión interna del estudio. Esta información es esencial para garantizar la formalización adecuada del acuerdo entre las partes.'

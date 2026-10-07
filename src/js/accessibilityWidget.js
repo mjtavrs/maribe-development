@@ -56,6 +56,12 @@
         applyPreferences(getStoredPreferences(storageKey));
         refreshInterface();
 
+        window.addEventListener('maribe:privacy-preferences-changed', function (event) {
+            if (event.detail?.functional === true) {
+                savePreferences(storageKey, readCurrentPreferences());
+            }
+        });
+
         closeButtons.forEach((button) => {
             button.addEventListener('click', closePanel);
         });
@@ -278,6 +284,10 @@
     }
 
     function getStoredPreferences(storageKey) {
+        if (!canPersistFunctionalPreferences()) {
+            return defaultPreferences;
+        }
+
         try {
             const storedPreferences = window.localStorage.getItem(storageKey);
 
@@ -292,11 +302,20 @@
     }
 
     function savePreferences(storageKey, preferences) {
+        if (!canPersistFunctionalPreferences()) {
+            return;
+        }
+
         try {
             window.localStorage.setItem(storageKey, JSON.stringify(normalizePreferences(preferences)));
         } catch (error) {
             return;
         }
+    }
+
+    function canPersistFunctionalPreferences() {
+        return typeof window.isCookieAccepted === 'function'
+            && window.isCookieAccepted('functional');
     }
 
     function normalizePreferences(preferences) {
