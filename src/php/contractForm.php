@@ -14,14 +14,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $csrfToken = getPostString('csrf_token');
-    $name = getPostString('name');
+    $name = normalizeSingleLineText(getPostString('name'));
     $emailAddress = getPostString('email');
     $cpfValue = getPostString('cpf');
     $rgValue = getPostString('rg');
-    $projectAddressValue = getPostString('projectAddress');
-    $clientAddressValue = getPostString('clientAddress');
+    $projectAddressValue = normalizeAddressText(getPostString('projectAddress'));
+    $clientAddressValue = normalizeAddressText(getPostString('clientAddress'));
     $birthDate = getPostString('clientBirthDate');
-    $paymentMethodValue = getPostString('paymentMethod');
+    $paymentMethodValue = normalizeSingleLineText(getPostString('paymentMethod'));
     $privacyConsent = getPostString('privacy');
 
     // Validação CSRF
@@ -112,8 +112,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $errosPorCampo["projectAddress"] = "Por favor, digite o endereço do projeto.";
     } elseif (getCountedTextLength($projectAddressValue) > getFormFieldMaxLength($formId, 'projectAddress')) {
         $errosPorCampo["projectAddress"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'projectAddress')]);
-    } else {
-        $projectAddress = sanitizeForEmail($projectAddressValue);
     }
 
     // Validação e sanitização do endereço do cliente
@@ -121,18 +119,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $errosPorCampo["clientAddress"] = "Por favor, digite seu endereço.";
     } elseif (getCountedTextLength($clientAddressValue) > getFormFieldMaxLength($formId, 'clientAddress')) {
         $errosPorCampo["clientAddress"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'clientAddress')]);
-    } else {
-        $clientAddress = sanitizeForEmail($clientAddressValue);
     }
 
     // Validação da data de nascimento
     if (trim($birthDate) === '') {
         $errosPorCampo["clientBirthDate"] = "Por favor, insira sua data de nascimento.";
     } else {
-        $clientBirthDate = sanitizeForEmail($birthDate);
         // Validação básica de data (formato YYYY-MM-DD)
         if (!validateAdultBirthDate($birthDate)) {
             $errosPorCampo["clientBirthDate"] = "Formato de data inválido. Use o formato YYYY-MM-DD.";
+        } else {
+            $clientBirthDate = sanitizeForEmail(formatIsoDateForDisplay($birthDate));
         }
     }
 
@@ -157,6 +154,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Prepara o email
     $hora_envio = date("d/m/Y \à\s H:i:s");
     $email_subject = "Formulário de Contrato preenchido";
+
+    $projectAddressLink = buildGoogleMapsAddressLink($projectAddressValue);
+    $clientAddressLink = buildGoogleMapsAddressLink($clientAddressValue);
 
     $mensagem_email = "
     <!DOCTYPE html>
@@ -203,12 +203,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </tr>
                                     <tr>
                                         <td style='padding: 10px 0; border-bottom: 1px solid #e0e0e0;'>
-                                            <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>endereço do projeto:</strong> <span style='color: #3c3c3b;'>$projectAddress</span></p>
+                                            <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>endereço do projeto:</strong> <span style='color: #3c3c3b;'>$projectAddressLink</span></p>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style='padding: 10px 0; border-bottom: 1px solid #e0e0e0;'>
-                                            <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>endereço do cliente:</strong> <span style='color: #3c3c3b;'>$clientAddress</span></p>
+                                            <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>endereço do cliente:</strong> <span style='color: #3c3c3b;'>$clientAddressLink</span></p>
                                         </td>
                                     </tr>
                                     <tr>

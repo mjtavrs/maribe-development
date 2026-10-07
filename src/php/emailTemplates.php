@@ -5,6 +5,20 @@ function escapeEmailValue($value)
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
+function buildGoogleMapsAddressLink($address)
+{
+    $normalizedAddress = normalizeAddressText($address);
+    if ($normalizedAddress === '') {
+        return '';
+    }
+
+    $mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($normalizedAddress);
+
+    return "<a href='" . escapeEmailValue($mapsUrl) . "' target='_blank' rel='noopener noreferrer' style='color: #1155cc; text-decoration: underline;'>" .
+        escapeEmailValue($normalizedAddress) .
+        '</a>';
+}
+
 function getFirstNameForGreeting($fullName)
 {
     $normalizedName = preg_replace('/\s+/u', ' ', trim(stripslashes((string)$fullName)));

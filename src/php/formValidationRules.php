@@ -157,6 +157,24 @@ function getCountedTextLength($text, $ignoreLineBreaks = false)
     return getUnicodeLength($countedText);
 }
 
+function normalizeSingleLineText($text)
+{
+    if (!isValidUtf8($text)) {
+        return '';
+    }
+
+    $normalizedText = preg_replace('/\s+/u', ' ', stripslashes($text));
+    return is_string($normalizedText) ? trim($normalizedText) : '';
+}
+
+function normalizeAddressText($address)
+{
+    $normalizedAddress = normalizeSingleLineText($address);
+    $normalizedAddress = preg_replace('/\s*,\s*/u', ', ', $normalizedAddress);
+
+    return is_string($normalizedAddress) ? trim($normalizedAddress) : '';
+}
+
 function isMultilineTextWithinTechnicalLimits($formId, $fieldName, $text)
 {
     $rules = getFormValidationRules();
@@ -199,17 +217,27 @@ function getAllowedOptionLabel($submittedValue, $optionLabels)
         : null;
 }
 
-function validateAdultBirthDate($date, $minimumAge = 18)
+function parseIsoDate($date)
 {
     if (!is_string($date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
-        return false;
+        return null;
     }
 
-    $birthDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+    $parsedDate = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
     $dateErrors = DateTimeImmutable::getLastErrors();
-    if ($birthDate === false ||
+    if ($parsedDate === false ||
         ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0)) ||
-        $birthDate->format('Y-m-d') !== $date) {
+        $parsedDate->format('Y-m-d') !== $date) {
+        return null;
+    }
+
+    return $parsedDate;
+}
+
+function validateAdultBirthDate($date, $minimumAge = 18)
+{
+    $birthDate = parseIsoDate($date);
+    if ($birthDate === null) {
         return false;
     }
 
@@ -218,6 +246,13 @@ function validateAdultBirthDate($date, $minimumAge = 18)
     $latestAcceptedDate = $today->modify('-' . (int)$minimumAge . ' years');
 
     return $birthDate >= $oldestAcceptedDate && $birthDate <= $latestAcceptedDate;
+}
+
+function formatIsoDateForDisplay($date)
+{
+    $parsedDate = parseIsoDate($date);
+
+    return $parsedDate === null ? '' : $parsedDate->format('d/m/Y');
 }
 
 function validateProjectArea($area, $maximumArea = 100000)

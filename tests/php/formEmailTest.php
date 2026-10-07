@@ -32,6 +32,18 @@ assertSameValue('Nathalia', getFirstNameForGreeting('  nathalia   ribeiro  '), '
 assertSameValue('João', getFirstNameForGreeting('JOÃO PEDRO'), 'Accented names must be normalized.');
 assertSameValue('Álvaro', getFirstNameForGreeting('ÁLVARO'), 'An accented initial must be preserved.');
 assertSameValue('', getFirstNameForGreeting('<script>alert(1)</script>'), 'Unsafe greeting names must use the fallback.');
+assertSameValue('Makai, Muro Alto', normalizeAddressText("  Makai ,   Muro Alto\r\n"), 'Address spacing must be normalized.');
+assertSameValue('Marilia Theodoro da Silva', normalizeSingleLineText('  Marilia   Theodoro  da Silva  '), 'Single-line text must collapse extra whitespace.');
+assertSameValue('11/04/1983', formatIsoDateForDisplay('1983-04-11'), 'ISO dates must be displayed in Brazilian format.');
+assertSameValue('', formatIsoDateForDisplay('1983-02-30'), 'Invalid dates must not be formatted.');
+
+$mapsLink = buildGoogleMapsAddressLink('Makai , Muro Alto');
+assertTrueValue(strpos($mapsLink, 'https://www.google.com/maps/search/?api=1&amp;query=Makai%2C%20Muro%20Alto') !== false, 'The Maps URL must contain an encoded normalized address.');
+assertTrueValue(strpos($mapsLink, '>Makai, Muro Alto</a>') !== false, 'The Maps link label must use the normalized address.');
+
+$unsafeMapsLink = buildGoogleMapsAddressLink("<script>alert('x')</script>, Recife");
+assertTrueValue(strpos($unsafeMapsLink, '<script>') === false, 'Address HTML must be escaped.');
+assertTrueValue(strpos($unsafeMapsLink, '%3Cscript%3E') !== false, 'The Maps query must URL-encode unsafe characters.');
 
 foreach (['pt', 'en', 'es'] as $language) {
     $email = buildAutomaticReplyEmail('MARCOS JOSE TAVARES DE SOUZA', $language);
@@ -125,5 +137,9 @@ foreach (['contact', 'budget', 'contract', 'proposal'] as $formId) {
 
 $phpSource = file_get_contents($root . '/src/php/functions.php');
 assertTrueValue(strpos($phpSource, 'function sendEmail') === false, 'The legacy mail() helper must remain removed.');
+
+$contractSource = file_get_contents($root . '/src/php/contractForm.php');
+assertSameValue(2, substr_count($contractSource, 'buildGoogleMapsAddressLink('), 'Both contract addresses must receive explicit Maps links.');
+assertTrueValue(strpos($contractSource, 'formatIsoDateForDisplay($birthDate)') !== false, 'The contract birth date must use the display formatter.');
 
 echo "All form email tests passed.\n";
