@@ -55,7 +55,9 @@ $currentPage = 'projetos';
     <link rel="stylesheet" href="/styles/shared/scrollToTop.css" />
     <link rel="stylesheet" href="/styles/shared/accessibilityWidget.css" />
     <link rel="stylesheet" href="/styles/shared/contractDataExplanation.css" />
-    <link rel="stylesheet" href="/styles/pages/projects/projects.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/skeleton.css'), ENT_QUOTES, 'UTF-8'); ?>" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/maribeLoader.css'), ENT_QUOTES, 'UTF-8'); ?>" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/pages/projects/projects.css'), ENT_QUOTES, 'UTF-8'); ?>" />
 
     <!-- Scripts -->
     <script>
@@ -221,11 +223,45 @@ $currentPage = 'projetos';
             }
         };
     </script>
+    <?php $translations = loadTranslations($currentLang); ?>
     <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/languageSelector.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-    <script type="module" src="/src/js/projectsFilters.js" defer></script>
-    <script type="module" src="/src/js/projectsSearch.js" defer></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/maribeLoader.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script type="module" src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/projectsLayoutToggle.js'), ENT_QUOTES, 'UTF-8'); ?>" defer></script>
-    <script type="module" src="/src/js/projectsInjector.js" defer></script>
+    <script type="module">
+        import projects from <?php echo json_encode(versionedAssetUrl('src/js/projectsData.js'), JSON_UNESCAPED_SLASHES); ?>;
+        import {
+            filterProjects,
+            findSearchSuggestion,
+            normalizeSearchInput
+        } from <?php echo json_encode(versionedAssetUrl('src/js/projectsSearch.js'), JSON_UNESCAPED_SLASHES); ?>;
+        import { createProjectsRenderer } from <?php echo json_encode(versionedAssetUrl('src/js/projectsRenderer.js'), JSON_UNESCAPED_SLASHES); ?>;
+        import { initProjectsCatalog } from <?php echo json_encode(versionedAssetUrl('src/js/projectsCatalog.js'), JSON_UNESCAPED_SLASHES); ?>;
+        import { trackImageLoading } from <?php echo json_encode(versionedAssetUrl('src/js/imageLoadingState.js'), JSON_UNESCAPED_SLASHES); ?>;
+
+        const currentLanguage = <?php echo json_encode($currentLang, JSON_UNESCAPED_SLASHES); ?>;
+        initProjectsCatalog({
+            projects,
+            filterProjects,
+            findSearchSuggestion,
+            normalizeSearchInput,
+            createRenderer: createProjectsRenderer,
+            trackImageLoading,
+            config: {
+                projectPath: <?php echo json_encode(url('projeto', $currentLang), JSON_UNESCAPED_SLASHES); ?>,
+                translations: <?php echo json_encode([
+                    'clearSearch' => t('projects.clearSearch'),
+                    'resultCountOne' => t('projects.resultCountOne'),
+                    'resultCountMany' => t('projects.resultCountMany'),
+                    'didYouMean' => t('projects.didYouMean'),
+                    'catalogUnavailable' => t('projects.catalogUnavailable'),
+                    'imageUnavailable' => t('projects.imageUnavailable')
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,
+                pagination: window.paginationTranslations[currentLanguage],
+                aria: window.ariaLabelTranslations[currentLanguage],
+                alt: window.altTextTranslations[currentLanguage]
+            }
+        });
+    </script>
     <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/cookiePopup.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     
     <?php
@@ -256,14 +292,27 @@ $currentPage = 'projetos';
                 <div id="projectsSearchControls">
                     <div id="projectsSearchWrapper">
                         <i class="ph ph-regular ph-magnifying-glass" id="searchIcon"></i>
+                        <label for="projectsSearchInput" class="visually-hidden">
+                            <?php echo htmlspecialchars(t('projects.searchLabel'), ENT_QUOTES, 'UTF-8'); ?>
+                        </label>
                         <input 
                             type="text" 
                             id="projectsSearchInput" 
                             data-placeholder-desktop="<?php echo htmlspecialchars(t('projects.searchPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>"
                             data-placeholder-mobile="<?php echo htmlspecialchars(t('projects.searchPlaceholderMobile'), ENT_QUOTES, 'UTF-8'); ?>"
                             placeholder="<?php echo htmlspecialchars(t('projects.searchPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>"
-                            aria-label="<?php echo htmlspecialchars(t('projects.searchPlaceholder'), ENT_QUOTES, 'UTF-8'); ?>"
+                            autocomplete="off"
                         >
+                        <button
+                            type="button"
+                            id="projectsSearchClear"
+                            class="projects-search-clear"
+                            aria-label="<?php echo htmlspecialchars(t('projects.clearSearch'), ENT_QUOTES, 'UTF-8'); ?>"
+                            title="<?php echo htmlspecialchars(t('projects.clearSearch'), ENT_QUOTES, 'UTF-8'); ?>"
+                            hidden
+                        >
+                            <i class="ph ph-regular ph-x" aria-hidden="true"></i>
+                        </button>
                         <span id="searchKeyboardHelper" class="search-helper"></span>
                     </div>
                     <div id="projectsLayoutToggle" role="group" aria-label="<?php echo htmlspecialchars(t('projects.layoutLabel', 'Visualização dos projetos'), ENT_QUOTES, 'UTF-8'); ?>">
@@ -287,17 +336,26 @@ $currentPage = 'projetos';
                     </button>
                 </div>
             </div>
+            <p id="projectsResultStatus" class="projects-result-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
             <h2 id="projectsListHeading" class="visually-hidden"><?php echo htmlspecialchars(t('projects.listHeading', 'Lista de projetos'), ENT_QUOTES, 'UTF-8'); ?></h2>
-            <div id="projectsContainer" class="projects-layout-2" role="list" aria-labelledby="projectsListHeading" aria-live="polite"></div>
-            <div id="noResultsMessage" class="no-results-hidden" aria-live="polite" aria-atomic="true">
+            <div id="projectsContainer" class="projects-layout-2" role="list" aria-labelledby="projectsListHeading" aria-busy="true">
+                <?php for ($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++): ?>
+                    <div class="project-card-skeleton skeleton-surface skeleton-visible" aria-hidden="true"></div>
+                <?php endfor; ?>
+            </div>
+            <div id="noResultsMessage" class="no-results-hidden">
                 <div class="no-results-icon-wrapper">
-                    <i class="ph ph-regular ph-magnifying-glass" aria-hidden="true"></i>
-                    <i class="ph ph-regular ph-question-mark question-icon question-icon-1" aria-hidden="true"></i>
-                    <i class="ph ph-regular ph-question-mark question-icon question-icon-2" aria-hidden="true"></i>
-                    <i class="ph ph-regular ph-question-mark question-icon question-icon-3" aria-hidden="true"></i>
-                    <i class="ph ph-regular ph-question-mark question-icon question-icon-4" aria-hidden="true"></i>
+                    <img
+                        src="<?php echo htmlspecialchars(versionedAssetUrl('assets/images/public/missing.svg'), ENT_QUOTES, 'UTF-8'); ?>"
+                        class="no-results-illustration"
+                        width="240"
+                        height="240"
+                        alt=""
+                        aria-hidden="true"
+                    >
                 </div>
                 <p class="no-results-text"><?php echo t('projects.noResultsMessage'); ?></p>
+                <button type="button" class="no-results-suggestion" data-search-suggestion hidden></button>
                 <a href="<?php echo htmlspecialchars(url('orcamento', $currentLang), ENT_QUOTES, 'UTF-8'); ?>" class="no-results-button">
                     <?php echo htmlspecialchars(t('projects.requestBudget'), ENT_QUOTES, 'UTF-8'); ?>
                 </a>
@@ -305,6 +363,7 @@ $currentPage = 'projetos';
         </main>
         <?php include 'includes/footer.php'; ?>
     </div>
+    <?php include 'includes/maribeLoader.php'; ?>
     <?php include 'includes/accessibilityWidget.php'; ?>
     <?php include 'includes/scrollToTop.php'; ?>
 </body>

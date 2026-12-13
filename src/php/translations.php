@@ -87,6 +87,11 @@ $allTranslations = [
             ]
         ],
 
+        'loading' => [
+            'form' => 'Enviando formulário. Aguarde.',
+            'project' => 'Abrindo projeto. Aguarde.'
+        ],
+
         // Toast Messages
         'toast' => [
             'test' => [
@@ -236,6 +241,13 @@ $allTranslations = [
             'description' => 'Aqui você encontra uma seleção dos nossos projetos, cada um pensado para transformar casas em lares cheios de significado e aconchego. Esperamos que se inspire e que possamos, em breve, incluir o seu espaço aqui também! 🧡',
             'searchPlaceholder' => 'Procurando um projeto ou cidade específicos?',
             'searchPlaceholderMobile' => 'Procure um projeto ou cidade...',
+            'searchLabel' => 'Buscar projetos por título ou cidade',
+            'clearSearch' => 'Limpar busca',
+            'resultCountOne' => '1 projeto encontrado',
+            'resultCountMany' => ':count projetos encontrados',
+            'didYouMean' => 'Você quis dizer “:suggestion”?',
+            'catalogUnavailable' => 'Não foi possível carregar os projetos agora. Tente novamente em instantes.',
+            'imageUnavailable' => 'Imagem indisponível',
             'noResultsMessage' => 'Ainda não foram encontrados projetos com esses termos...<br>Mas, o que você pensa de incluirmos o seu aqui?',
             'requestBudget' => 'Solicitar orçamento',
             'filtersLabel' => 'Filtros de projetos',
@@ -663,6 +675,11 @@ $allTranslations = [
             ]
         ],
 
+        'loading' => [
+            'form' => 'Sending form. Please wait.',
+            'project' => 'Opening project. Please wait.'
+        ],
+
         // Toast Messages
         'toast' => [
             'test' => [
@@ -812,6 +829,13 @@ $allTranslations = [
             'description' => 'Here you will find a selection of our projects, each one designed to transform houses into homes full of meaning and warmth. We hope you find inspiration and that we can, soon, include your space here too! 🧡',
             'searchPlaceholder' => 'Looking for a specific project or city?',
             'searchPlaceholderMobile' => 'Search a project or city...',
+            'searchLabel' => 'Search projects by title or city',
+            'clearSearch' => 'Clear search',
+            'resultCountOne' => '1 project found',
+            'resultCountMany' => ':count projects found',
+            'didYouMean' => 'Did you mean “:suggestion”?',
+            'catalogUnavailable' => 'Projects could not be loaded right now. Please try again shortly.',
+            'imageUnavailable' => 'Image unavailable',
             'noResultsMessage' => 'No projects found with these terms yet...<br>But, what do you think about including yours here?',
             'requestBudget' => 'Request a quote',
             'filtersLabel' => 'Project filters',
@@ -1215,6 +1239,11 @@ $allTranslations = [
             ]
         ],
 
+        'loading' => [
+            'form' => 'Enviando formulario. Espera un momento.',
+            'project' => 'Abriendo proyecto. Espera un momento.'
+        ],
+
         // Toast
         'toast' => [
             'test' => [
@@ -1364,6 +1393,13 @@ $allTranslations = [
             'description' => 'Aquí encontrarás una selección de nuestros proyectos, cada uno pensado para transformar casas en hogares llenos de significado y calidez. ¡Esperamos que te inspires y que pronto podamos incluir tu espacio aquí también! 🧡',
             'searchPlaceholder' => '¿Buscas un proyecto o ciudad específicos?',
             'searchPlaceholderMobile' => 'Busca un proyecto o ciudad...',
+            'searchLabel' => 'Buscar proyectos por título o ciudad',
+            'clearSearch' => 'Limpiar búsqueda',
+            'resultCountOne' => '1 proyecto encontrado',
+            'resultCountMany' => ':count proyectos encontrados',
+            'didYouMean' => '¿Quisiste decir “:suggestion”?',
+            'catalogUnavailable' => 'No fue posible cargar los proyectos ahora. Inténtalo de nuevo en unos instantes.',
+            'imageUnavailable' => 'Imagen no disponible',
             'noResultsMessage' => 'Aún no se encontraron proyectos con estos términos...<br>Pero, ¿qué piensas de incluir el tuyo aquí?',
             'requestBudget' => 'Solicitar presupuesto',
             'filtersLabel' => 'Filtros de proyectos',

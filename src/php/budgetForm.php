@@ -14,7 +14,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $csrfToken = getPostString('csrf_token');
-    $name = getPostString('name');
+    $name = normalizeSingleLineText(getPostString('name'));
     $emailAddress = getPostString('email');
     $phone = getPostString('phone');
     $sourceCode = getPostString('howYouFoundUs');

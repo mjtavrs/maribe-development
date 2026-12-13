@@ -138,8 +138,44 @@ foreach (['contact', 'budget', 'contract', 'proposal'] as $formId) {
 $phpSource = file_get_contents($root . '/src/php/functions.php');
 assertTrueValue(strpos($phpSource, 'function sendEmail') === false, 'The legacy mail() helper must remain removed.');
 
+$formHandlerPaths = [
+    'contact' => '/src/php/contactForm.php',
+    'budget' => '/src/php/budgetForm.php',
+    'contract' => '/src/php/contractForm.php',
+    'proposal' => '/src/php/finalBudgetForm.php'
+];
+foreach ($formHandlerPaths as $formName => $formHandlerPath) {
+    $formHandlerSource = file_get_contents($root . $formHandlerPath);
+    assertTrueValue(
+        strpos($formHandlerSource, '$name = normalizeSingleLineText(getPostString(\'name\'));') !== false,
+        "The {$formName} form must normalize names."
+    );
+}
+
+$contactSource = file_get_contents($root . '/src/php/contactForm.php');
+assertTrueValue(
+    strpos($contactSource, '$subjectOther = normalizeSingleLineText(getPostString(\'subjectOther\'));') !== false,
+    'The custom contact subject must be normalized.'
+);
+
 $contractSource = file_get_contents($root . '/src/php/contractForm.php');
 assertSameValue(2, substr_count($contractSource, 'buildGoogleMapsAddressLink('), 'Both contract addresses must receive explicit Maps links.');
 assertTrueValue(strpos($contractSource, 'formatIsoDateForDisplay($birthDate)') !== false, 'The contract birth date must use the display formatter.');
+
+$proposalSource = file_get_contents($root . '/src/php/finalBudgetForm.php');
+assertSameValue(1, substr_count($proposalSource, 'buildGoogleMapsAddressLink('), 'The proposal address must receive an explicit Maps link.');
+$proposalNormalizations = [
+    '$address = normalizeAddressText(getPostString(\'address\'));',
+    '$budgetPriority = normalizeSingleLineText(getPostString(\'maisImportanteNoOrcamento\'));',
+    '$projectScope = normalizeSingleLineText(getPostString(\'apartamentoCompletoOuAlgunsAmbientes\'));',
+    '$residents = normalizeSingleLineText(getPostString(\'quantasPessoasResidemEIdades\'));',
+    '$projectArea = trim(getPostString(\'tamanhoEmMetrosQuadrados\'));'
+];
+foreach ($proposalNormalizations as $proposalNormalization) {
+    assertTrueValue(
+        strpos($proposalSource, $proposalNormalization) !== false,
+        "Missing proposal normalization: {$proposalNormalization}"
+    );
+}
 
 echo "All form email tests passed.\n";

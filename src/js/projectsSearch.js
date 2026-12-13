@@ -1,212 +1,98 @@
-/**
- * Projects Search Component
- * Gerencia a busca de projetos por título e cidade
- */
-
-import projects from "./projectsData.js";
-
-let searchInput = null;
-let searchHelper = null;
-let projectsContainer = null;
-let currentSearchTerm = "";
-let currentFilterType = "todos";
-let searchTimeout = null;
-
-/**
- * Detecta se o sistema operacional é Mac
- */
-function isMac() {
-    return /Mac|iPhone|iPad|iPod/.test(navigator.platform) || 
-           /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
+export function normalizeSearchText(value) {
+    return String(value ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLocaleLowerCase()
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
-/**
- * Atualiza o helper do teclado baseado no sistema operacional
- */
-function updateKeyboardHelper() {
-    if (!searchHelper) return;
-    
-    const isMacOS = isMac();
-    
-    if (isMacOS) {
-        searchHelper.innerHTML = '<kbd>⌘</kbd><span>+</span><kbd>K</kbd>';
-    } else {
-        searchHelper.innerHTML = '<kbd>Ctrl</kbd><span>+</span><kbd>K</kbd>';
-    }
+export function normalizeSearchInput(value) {
+    return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
 
-/**
- * Atualiza o placeholder do input baseado no tamanho da tela
- */
-function updatePlaceholder() {
-    if (!searchInput) return;
-    
-    const isMobile = window.innerWidth < 768;
-    const desktopPlaceholder = searchInput.getAttribute('data-placeholder-desktop');
-    const mobilePlaceholder = searchInput.getAttribute('data-placeholder-mobile');
-    
-    if (isMobile && mobilePlaceholder) {
-        searchInput.placeholder = mobilePlaceholder;
-        searchInput.setAttribute('aria-label', mobilePlaceholder);
-    } else if (desktopPlaceholder) {
-        searchInput.placeholder = desktopPlaceholder;
-        searchInput.setAttribute('aria-label', desktopPlaceholder);
-    }
-}
+export function filterProjects(projects, state) {
+    const filter = state.filter || 'todos';
+    const tokens = normalizeSearchText(state.search).split(' ').filter(Boolean);
 
-/**
- * Filtra projetos baseado no termo de busca e tipo
- */
-function filterProjects(searchTerm, filterType = "todos") {
-    let result = projects;
-    
-    // Aplica filtro por tipo primeiro
-    if (filterType !== "todos") {
-        result = result.filter(project => project.tipo === filterType);
-    }
-    
-    // Depois aplica busca
-    if (searchTerm && searchTerm.trim() !== "") {
-        const normalizedTerm = searchTerm.toLowerCase().trim();
-        result = result.filter(project => {
-            const title = (project.titulo || "").toLowerCase();
-            const city = (project.cidade || "").toLowerCase();
-            return title.includes(normalizedTerm) || city.includes(normalizedTerm);
-        });
-    }
-    
-    return result;
-}
+    return projects.filter(project => {
+        if (filter !== 'todos' && project.tipo !== filter) return false;
 
-/**
- * Dispara evento customizado para atualizar a lista de projetos
- */
-function triggerProjectsUpdate(filteredProjects) {
-    const event = new CustomEvent("projectsSearch", {
-        detail: { projects: filteredProjects, searchTerm: currentSearchTerm }
-    });
-    document.dispatchEvent(event);
-}
-
-/**
- * Inicializa a busca
- */
-function initSearch() {
-    searchInput = document.getElementById("projectsSearchInput");
-    searchHelper = document.getElementById("searchKeyboardHelper");
-    projectsContainer = document.getElementById("projectsContainer");
-    
-    if (!searchInput || !projectsContainer) {
-        console.error("Elementos de busca não encontrados!");
-        return;
-    }
-    
-    // Atualiza o placeholder baseado no tamanho da tela
-    updatePlaceholder();
-    
-    // Atualiza o helper do teclado
-    if (searchHelper) {
-        updateKeyboardHelper();
-        // Inicializa a visibilidade baseada no tamanho da tela
-        if (window.innerWidth >= 768) {
-            searchHelper.style.opacity = "1";
-            searchHelper.style.visibility = "visible";
-        } else {
-            searchHelper.style.opacity = "0";
-            searchHelper.style.visibility = "hidden";
-        }
-    }
-    
-    // Event listener para busca em tempo real com debounce
-    searchInput.addEventListener("input", (e) => {
-        currentSearchTerm = e.target.value;
-        
-        // Limpa o timeout anterior
-        if (searchTimeout) {
-            clearTimeout(searchTimeout);
-        }
-        
-        // Esconde o helper quando o input está focado e tem conteúdo
-        if (searchHelper) {
-            if (e.target.value.trim() !== "" || document.activeElement === searchInput) {
-                searchHelper.style.opacity = "0";
-                searchHelper.style.visibility = "hidden";
-            } else {
-                // Mostra novamente se não estiver focado (apenas em desktop)
-                if (window.innerWidth >= 768) {
-                    searchHelper.style.opacity = "1";
-                    searchHelper.style.visibility = "visible";
-                }
-            }
-        }
-        
-        // Debounce: aguarda 1 segundo após o usuário parar de digitar
-        searchTimeout = setTimeout(() => {
-            const filteredProjects = filterProjects(currentSearchTerm, currentFilterType);
-            triggerProjectsUpdate(filteredProjects);
-        }, 1000);
-    });
-    
-    // Esconde o helper quando o input recebe foco
-    searchInput.addEventListener("focus", () => {
-        if (searchHelper) {
-            searchHelper.style.opacity = "0";
-            searchHelper.style.visibility = "hidden";
-        }
-    });
-    
-    // Mostra o helper quando o input perde foco (apenas em desktop)
-    searchInput.addEventListener("blur", () => {
-        if (searchHelper && window.innerWidth >= 768 && currentSearchTerm.trim() === "") {
-            searchHelper.style.opacity = "1";
-            searchHelper.style.visibility = "visible";
-        }
-    });
-    
-    // Atalho de teclado global (Ctrl+K ou Cmd+K)
-    document.addEventListener("keydown", (e) => {
-        const isMacOS = isMac();
-        const isModifierPressed = isMacOS ? e.metaKey : e.ctrlKey;
-        
-        // Previne o comportamento padrão apenas se não estiver em um input/textarea
-        if (isModifierPressed && e.key === "k" && 
-            document.activeElement.tagName !== "INPUT" && 
-            document.activeElement.tagName !== "TEXTAREA") {
-            e.preventDefault();
-            searchInput.focus();
-            searchInput.select();
-        }
-    });
-    
-    // Atualiza o helper e placeholder quando a janela é redimensionada
-    window.addEventListener("resize", () => {
-        updatePlaceholder();
-        
-        if (searchHelper) {
-            if (window.innerWidth >= 768 && 
-                currentSearchTerm.trim() === "" && 
-                document.activeElement !== searchInput) {
-                searchHelper.style.opacity = "1";
-                searchHelper.style.visibility = "visible";
-            } else {
-                searchHelper.style.opacity = "0";
-                searchHelper.style.visibility = "hidden";
-            }
-        }
+        const searchableText = normalizeSearchText(`${project.titulo || ''} ${project.cidade || ''}`);
+        return tokens.every(token => searchableText.includes(token));
     });
 }
 
-// Escuta eventos de filtro para atualizar busca
-document.addEventListener("projectsFilter", (e) => {
-    currentFilterType = e.detail.filter || "todos";
-    // Não dispara evento aqui, pois o filtro já dispara o evento de busca
-    // Apenas atualiza o tipo de filtro atual para futuras buscas
-});
+function getEditDistance(source, target) {
+    const rows = source.length + 1;
+    const columns = target.length + 1;
+    const matrix = Array.from({ length: rows }, () => Array(columns).fill(0));
 
-// Inicializa quando o DOM estiver pronto
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initSearch);
-} else {
-    initSearch();
+    for (let row = 0; row < rows; row += 1) matrix[row][0] = row;
+    for (let column = 0; column < columns; column += 1) matrix[0][column] = column;
+
+    for (let row = 1; row < rows; row += 1) {
+        for (let column = 1; column < columns; column += 1) {
+            const substitutionCost = source[row - 1] === target[column - 1] ? 0 : 1;
+            matrix[row][column] = Math.min(
+                matrix[row - 1][column] + 1,
+                matrix[row][column - 1] + 1,
+                matrix[row - 1][column - 1] + substitutionCost
+            );
+        }
+    }
+
+    return matrix[rows - 1][columns - 1];
 }
 
+function getCandidateWords(projects, filter) {
+    const words = new Set();
+
+    projects.forEach(project => {
+        if (filter !== 'todos' && project.tipo !== filter) return;
+
+        normalizeSearchText(`${project.titulo || ''} ${project.cidade || ''}`)
+            .split(' ')
+            .filter(word => word.length >= 3)
+            .forEach(word => words.add(word));
+    });
+
+    return Array.from(words);
+}
+
+function findClosestWord(word, candidates) {
+    if (word.length < 3 || candidates.includes(word)) return word;
+
+    const maximumDistance = word.length <= 5 ? 1 : 2;
+    let closest = word;
+    let closestDistance = maximumDistance + 1;
+
+    candidates.forEach(candidate => {
+        if (Math.abs(candidate.length - word.length) > maximumDistance) return;
+
+        const distance = getEditDistance(word, candidate);
+        if (distance < closestDistance) {
+            closest = candidate;
+            closestDistance = distance;
+        }
+    });
+
+    return closestDistance <= maximumDistance ? closest : word;
+}
+
+export function findSearchSuggestion(projects, state) {
+    const normalizedSearch = normalizeSearchText(state.search);
+    if (!normalizedSearch || filterProjects(projects, state).length > 0) return null;
+
+    const candidates = getCandidateWords(projects, state.filter || 'todos');
+    const correctedTokens = normalizedSearch
+        .split(' ')
+        .map(word => findClosestWord(word, candidates));
+    const suggestion = correctedTokens.join(' ');
+
+    if (suggestion === normalizedSearch) return null;
+
+    return filterProjects(projects, { ...state, search: suggestion }).length > 0
+        ? suggestion
+        : null;
+}

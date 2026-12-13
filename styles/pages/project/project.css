@@ -71,6 +71,12 @@ body main .project-info-title {
   margin-bottom: 20px;
 }
 
+body main .project-info-title.skeleton-text {
+  display: block;
+  height: 2.4rem;
+  width: min(78%, 280px);
+}
+
 body main .project-info-meta {
   display: flex;
   flex-direction: column;
@@ -107,11 +113,22 @@ body main .project-info-value {
   text-transform: capitalize;
 }
 
+body main .project-info-value.skeleton-text {
+  height: 1.25rem;
+  width: min(100%, 130px);
+}
+
 body main .project-info-description {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--color-cinza-elegante);
   margin-bottom: 30px;
+}
+
+body main .project-info-description.skeleton-text {
+  display: block;
+  height: 9rem;
+  width: 100%;
 }
 
 body main .project-share {
@@ -267,6 +284,14 @@ body main .project-gallery div {
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: box-shadow 0.3s ease-out, transform 0.3s ease-out;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+body main .project-gallery div a {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 body main .project-gallery div img {
@@ -274,6 +299,17 @@ body main .project-gallery div img {
   object-fit: cover;
   height: 100%;
   width: 100%;
+}
+
+body main .project-gallery .project-image-unavailable {
+  align-items: center;
+  color: var(--color-cinza-elegante-sutil);
+  cursor: default;
+  display: flex;
+  font-family: "Source Sans 3", sans-serif;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
 }
 
 /* Hover sutil em desktops aplica-se no container */

@@ -91,7 +91,8 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
     <link rel="stylesheet" href="/styles/shared/accessibilityWidget.css" />
     <link rel="stylesheet" href="/styles/shared/contractDataExplanation.css" />
     <link rel="stylesheet" href="/styles/shared/lightbox.css" />
-    <link rel="stylesheet" href="/styles/pages/project/project.css" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/skeleton.css'), ENT_QUOTES, 'UTF-8'); ?>" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/pages/project/project.css'), ENT_QUOTES, 'UTF-8'); ?>" />
 
     <!-- Scripts -->
     <script>
@@ -314,8 +315,9 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
             }
         };
     </script>
+    <?php $translations = loadTranslations($currentLang); ?>
     <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/languageSelector.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-    <script src="/src/js/lightbox-plus-jquery.js"></script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/lightbox-plus-jquery.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script>
         // Configura o lightbox com traduções dinâmicas
         // Aguarda o lightbox estar disponível
@@ -341,7 +343,17 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
             configureLightbox();
         }
     </script>
-    <script type="module" src="/src/js/selectedProject.js" defer></script>
+    <script type="module">
+        import projects from <?php echo json_encode(versionedAssetUrl('src/js/projectsData.js'), JSON_UNESCAPED_SLASHES); ?>;
+        import { initSelectedProject } from <?php echo json_encode(versionedAssetUrl('src/js/selectedProject.js'), JSON_UNESCAPED_SLASHES); ?>;
+        import { trackImageLoading } from <?php echo json_encode(versionedAssetUrl('src/js/imageLoadingState.js'), JSON_UNESCAPED_SLASHES); ?>;
+
+        initSelectedProject(
+            projects,
+            trackImageLoading,
+            <?php echo json_encode(t('projects.imageUnavailable'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>
+        );
+    </script>
     <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/cookiePopup.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     
     <?php
@@ -391,27 +403,27 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
                     </a>
                 </div>
                 <aside class="project-info" role="complementary">
-                    <div class="project-info-content">
-                        <h2 id="projectInfoTitle" class="project-info-title"></h2>
+                    <div class="project-info-content" aria-busy="true">
+                        <h2 id="projectInfoTitle" class="project-info-title skeleton-surface skeleton-text skeleton-visible"></h2>
                         <div class="project-info-meta">
                             <div class="project-info-item">
                                 <span class="project-info-label"><?php echo htmlspecialchars(t('projects.detail.location'), ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span id="projectInfoLocation" class="project-info-value"></span>
+                                <span id="projectInfoLocation" class="project-info-value skeleton-surface skeleton-text skeleton-visible"></span>
                             </div>
                             <div class="project-info-item">
                                 <span class="project-info-label"><?php echo htmlspecialchars(t('projects.detail.year'), ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span id="projectInfoYear" class="project-info-value"></span>
+                                <span id="projectInfoYear" class="project-info-value skeleton-surface skeleton-text skeleton-visible"></span>
                             </div>
                             <div class="project-info-item">
                                 <span class="project-info-label"><?php echo htmlspecialchars(t('projects.detail.type'), ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span id="projectInfoType" class="project-info-value"></span>
+                                <span id="projectInfoType" class="project-info-value skeleton-surface skeleton-text skeleton-visible"></span>
                             </div>
                             <div id="projectInfoPhotosByItem" class="project-info-item" hidden>
                                 <span class="project-info-label"><?php echo htmlspecialchars(t('projects.detail.photosBy'), ENT_QUOTES, 'UTF-8'); ?></span>
-                                <span id="projectInfoPhotosBy" class="project-info-value"></span>
+                                <span id="projectInfoPhotosBy" class="project-info-value skeleton-surface skeleton-text skeleton-visible"></span>
                             </div>
                         </div>
-                        <p id="projectInfoDescription" class="project-info-description"></p>
+                        <p id="projectInfoDescription" class="project-info-description skeleton-surface skeleton-text skeleton-visible"></p>
                         <div class="project-share">
                             <h3 class="project-share-title"><?php echo htmlspecialchars(t('projects.detail.shareTitle'), ENT_QUOTES, 'UTF-8'); ?></h3>
                             <div class="project-share-buttons">
@@ -430,7 +442,10 @@ $currentPage = $hasProjectParams ? 'projeto' : 'projetos';
                         </div>
                     </div>
                 </aside>
-                <div id="projectImages" class="project-gallery" role="list">
+                <div id="projectImages" class="project-gallery" role="list" aria-busy="true">
+                    <?php for ($skeletonIndex = 0; $skeletonIndex < 6; $skeletonIndex++): ?>
+                        <div class="project-image-skeleton skeleton-surface skeleton-visible" aria-hidden="true"></div>
+                    <?php endfor; ?>
                 </div>
             </div>
         </main>

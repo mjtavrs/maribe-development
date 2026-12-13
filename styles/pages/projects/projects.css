@@ -22,6 +22,12 @@ body main #projectsContainer article {
   overflow: hidden;
 }
 
+body main #projectsContainer .project-card-skeleton {
+  flex: 0 0 100%;
+  height: 360px;
+  border-radius: 4px;
+}
+
 /* Estado inicial - projeto invisível, pronto para aparecer */
 body main #projectsContainer article.fade-in-ready {
   opacity: 0;
@@ -115,6 +121,28 @@ body main #projectsContainer article a img {
   border-radius: 0;
 }
 
+body main #projectsContainer article.is-image-error {
+  background: #ebe5dd;
+}
+
+body main #projectsContainer article.is-image-error a::before,
+body main #projectsContainer article.is-image-error a::after {
+  display: none;
+}
+
+body main #projectsContainer article .project-card-title--fallback {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -50%);
+}
+
+body main #projectsContainer .project-card-error {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: .875rem;
+}
+
 /* Keyboard focus states */
 body main #projectsContainer article:focus-within a::before,
 body main #projectsContainer article:focus-within a::after {
@@ -155,11 +183,23 @@ body main #projectsContainer #projectsSentinel {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 
+  body main #projectsContainer .project-card-skeleton {
+    flex-basis: 100%;
+  }
+
   body main #projectsContainer.projects-layout-2 article {
     flex-basis: 49%;
   }
 
+  body main #projectsContainer.projects-layout-2 .project-card-skeleton {
+    flex-basis: 49%;
+  }
+
   body main #projectsContainer.projects-layout-3 article {
+    flex-basis: 32%;
+  }
+
+  body main #projectsContainer.projects-layout-3 .project-card-skeleton {
     flex-basis: 32%;
   }
 
@@ -198,6 +238,10 @@ body main #projectsContainer #projectsSentinel {
 
 @media screen and (min-width: 1366px) {
   body main #projectsContainer article {
+    height: 400px;
+  }
+
+  body main #projectsContainer .project-card-skeleton {
     height: 400px;
   }
 
@@ -316,7 +360,7 @@ body main #projectsSearchWrapper #searchIcon {
 
 body main #projectsSearchWrapper #projectsSearchInput {
   width: 100%;
-  padding: 12px 120px 12px 48px;
+  padding: 12px 164px 12px 48px;
   border: none;
   border-bottom: 1px solid var(--color-vermelho-recife);
   border-radius: 0;
@@ -332,7 +376,7 @@ body main #projectsSearchWrapper #projectsSearchInput {
 
 @media screen and (max-width: 767px) {
   body main #projectsSearchWrapper #projectsSearchInput {
-    padding-right: 16px;
+    padding-right: 52px;
   }
 
   body main #projectsLayoutToggle {
@@ -375,6 +419,41 @@ body main #projectsSearchWrapper #searchKeyboardHelper {
   transition: opacity 0.3s ease, visibility 0.3s ease;
 }
 
+body main #projectsSearchWrapper .projects-search-clear {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--color-vermelho-recife);
+  cursor: pointer;
+  display: flex;
+  font-size: 1.25rem;
+  height: 36px;
+  justify-content: center;
+  padding: 0;
+  position: absolute;
+  right: 8px;
+  width: 36px;
+  z-index: 2;
+}
+
+body main #projectsSearchWrapper .projects-search-clear[hidden] {
+  display: none;
+}
+
+body main #projectsSearchWrapper .projects-search-clear:hover {
+  background: rgb(197 110 81 / 12%);
+}
+
+body main #projectsSearchWrapper .projects-search-clear:focus-visible {
+  outline: 2px solid var(--color-vermelho-recife);
+  outline-offset: 2px;
+}
+
+body main #projectsSearchWrapper .projects-search-clear:not([hidden]) ~ #searchKeyboardHelper {
+  right: 52px;
+}
+
 body main #projectsSearchWrapper #searchKeyboardHelper kbd {
   padding: 2px 6px;
   background-color: var(--color-vermelho-recife);
@@ -391,9 +470,17 @@ body main #projectsSearchWrapper #searchKeyboardHelper span {
   font-size: 0.7rem;
 }
 
-body main #projectsSearchWrapper #projectsSearchInput:focus + #searchKeyboardHelper {
+body main #projectsSearchWrapper:focus-within #searchKeyboardHelper {
   opacity: 0;
   visibility: hidden;
+}
+
+body main .projects-result-status {
+  min-height: 1.5em;
+  margin: -16px 0 24px;
+  color: var(--color-cinza-elegante);
+  font-family: "Source Sans 3", sans-serif;
+  font-size: .9375rem;
 }
 
 @media screen and (min-width: 768px) {
@@ -451,51 +538,18 @@ body main #noResultsMessage.no-results-hidden {
 }
 
 body main #noResultsMessage .no-results-icon-wrapper {
-  position: relative;
-  width: 180px;
-  height: 180px;
+  width: min(240px, 70vw);
+  aspect-ratio: 1;
   margin-bottom: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-body main #noResultsMessage .no-results-icon-wrapper .ph-magnifying-glass {
-  font-size: 4.5rem;
-  color: var(--color-vermelho-recife);
-  opacity: 0.3;
-  z-index: 2;
-}
-
-body main #noResultsMessage .no-results-icon-wrapper .question-icon {
-  position: absolute;
-  color: var(--color-vermelho-recife);
-  opacity: 0.3;
-  z-index: 1;
-}
-
-body main #noResultsMessage .no-results-icon-wrapper .question-icon-1 {
-  top: 5px;
-  left: 15px;
-  font-size: 2rem;
-}
-
-body main #noResultsMessage .no-results-icon-wrapper .question-icon-2 {
-  top: 20px;
-  right: 5px;
-  font-size: 1.75rem;
-}
-
-body main #noResultsMessage .no-results-icon-wrapper .question-icon-3 {
-  bottom: 15px;
-  left: 5px;
-  font-size: 1.5rem;
-}
-
-body main #noResultsMessage .no-results-icon-wrapper .question-icon-4 {
-  bottom: 5px;
-  right: 20px;
-  font-size: 2.25rem;
+body main #noResultsMessage .no-results-illustration {
+  display: block;
+  height: 100%;
+  width: 100%;
 }
 
 body main #noResultsMessage .no-results-text {
@@ -515,25 +569,103 @@ body main #noResultsMessage .no-results-text {
 }
 
 body main #noResultsMessage .no-results-button {
-  display: inline-block;
-  padding: 12px 32px;
-  background-color: var(--color-vermelho-recife);
-  color: var(--color-bege-delicado);
-  text-decoration: none;
-  border-radius: 4px;
+  --button-base-bg: var(--color-vermelho-recife);
+  --button-fill-bg: var(--color-amarelo-tarsila);
+  --button-text-color: var(--color-bege-delicado);
+  --button-text-hover-color: var(--color-bege-delicado);
+  --button-focus-ring: rgba(226, 175, 88, 0.35);
+  --button-fill-width: 120%;
+  --button-fill-height: 320%;
+  --button-fill-offset-y: 78%;
+  --button-fill-active-y: -24%;
+  align-items: center;
+  background-color: var(--button-base-bg);
+  border: 0;
+  border-radius: 5px;
+  box-shadow: 0 0 17px 2px rgba(226, 183, 159, 0.6);
+  color: var(--button-text-color);
+  display: inline-flex;
   font-family: "Source Sans 3", sans-serif;
   font-size: 1rem;
-  font-weight: 400;
-  transition: background-color 0.3s ease, transform 0.2s ease;
+  font-weight: 500;
+  isolation: isolate;
+  justify-content: center;
+  line-height: 1.2;
+  overflow: hidden;
+  padding: 12px 32px;
+  position: relative;
+  text-decoration: none;
+  transition: color 800ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
 }
 
-body main #noResultsMessage .no-results-button:hover {
-  background-color: #b85d3f;
-  transform: translateY(-2px);
+body main #noResultsMessage .no-results-button::before {
+  background-color: var(--button-fill-bg);
+  border-radius: 50%;
+  content: "";
+  height: var(--button-fill-height);
+  left: 50%;
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, var(--button-fill-offset-y));
+  transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1);
+  width: var(--button-fill-width);
+  z-index: -1;
 }
 
-body main #noResultsMessage .no-results-button:active {
-  transform: translateY(0);
+body main #noResultsMessage .no-results-suggestion {
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: "Source Sans 3", sans-serif;
+  font-size: 1rem;
+  margin-bottom: 16px;
+  padding: 10px 20px;
+}
+
+body main #noResultsMessage .no-results-suggestion {
+  background: transparent;
+  border: 1px solid var(--color-vermelho-recife);
+  color: var(--color-vermelho-recife);
+}
+
+body main #noResultsMessage .no-results-suggestion:hover {
+  background: rgb(197 110 81 / 10%);
+}
+
+body main #noResultsMessage .no-results-suggestion:focus-visible {
+  outline: 2px solid var(--color-vermelho-recife);
+  outline-offset: 3px;
+}
+
+body main #noResultsMessage .no-results-button:hover,
+body main #noResultsMessage .no-results-button:focus-visible {
+  color: var(--button-text-hover-color);
+}
+
+body main #noResultsMessage .no-results-button:hover::before,
+body main #noResultsMessage .no-results-button:focus-visible::before {
+  transform: translate(-50%, var(--button-fill-active-y));
+}
+
+body main #noResultsMessage .no-results-button:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--color-bege-delicado),
+    0 0 0 6px var(--button-focus-ring),
+    0 0 17px 2px rgba(226, 183, 159, 0.6);
+  outline: none;
+}
+
+body[data-a11y-motion="reduced"] main #noResultsMessage .no-results-button,
+body[data-a11y-motion="reduced"] main #noResultsMessage .no-results-button::before {
+  transition-duration: 0.01ms;
+}
+
+body[data-a11y-motion="reduced"] main #noResultsMessage .no-results-button::before {
+  transform: translate(-50%, var(--button-fill-offset-y));
+}
+
+body[data-a11y-motion="reduced"] main #noResultsMessage .no-results-button:hover::before,
+body[data-a11y-motion="reduced"] main #noResultsMessage .no-results-button:focus-visible::before {
+  transform: translate(-50%, var(--button-fill-active-y));
 }
 
 @media screen and (max-width: 767px) {
@@ -542,29 +674,8 @@ body main #noResultsMessage .no-results-button:active {
   }
 
   body main #noResultsMessage .no-results-icon-wrapper {
-    width: 150px;
-    height: 150px;
+    width: min(180px, 60vw);
     margin-bottom: 24px;
-  }
-
-  body main #noResultsMessage .no-results-icon-wrapper .ph-magnifying-glass {
-    font-size: 3.5rem;
-  }
-
-  body main #noResultsMessage .no-results-icon-wrapper .question-icon-1 {
-    font-size: 1.75rem;
-  }
-
-  body main #noResultsMessage .no-results-icon-wrapper .question-icon-2 {
-    font-size: 1.5rem;
-  }
-
-  body main #noResultsMessage .no-results-icon-wrapper .question-icon-3 {
-    font-size: 1.25rem;
-  }
-
-  body main #noResultsMessage .no-results-icon-wrapper .question-icon-4 {
-    font-size: 1.875rem;
   }
 
   body main #noResultsMessage .no-results-text {

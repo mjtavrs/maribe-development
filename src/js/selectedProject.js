@@ -1,5 +1,3 @@
-import projects from "./projectsData.js";
-
 const localizedPageMap = {
     pt: {
         projeto: "projeto",
@@ -148,7 +146,7 @@ function generateImageAltText(type, project, imageNumber = null, totalImages = n
         return template.replace(':title', project.titulo);
     }
 }
-document.addEventListener("DOMContentLoaded", () => {
+export function initSelectedProject(projects, trackImageLoading, imageUnavailableText) {
     // Obtém o ID do projeto da URL
     const urlParams = new URLSearchParams(window.location.search);
     const projectId = parseInt(urlParams.get("id"));
@@ -239,6 +237,15 @@ document.addEventListener("DOMContentLoaded", () => {
         projectInfoPhotosByItemElement.style.display = "none";
     }
     projectInfoDescriptionElement.textContent = projectDescription;
+    [
+        projectInfoTitleElement,
+        projectInfoLocationElement,
+        projectInfoYearElement,
+        projectInfoTypeElement,
+        projectInfoPhotosByElement,
+        projectInfoDescriptionElement
+    ].forEach(element => element.classList.remove('skeleton-surface', 'skeleton-text', 'skeleton-visible'));
+    projectInfoTitleElement.closest('.project-info-content')?.setAttribute('aria-busy', 'false');
     
     // Configura os botões de compartilhamento
     setupBackToProjectsLink();
@@ -255,6 +262,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // Valida se existem fotos do projeto
     if (!project.outrasFotos || project.outrasFotos.length === 0) {
         console.warn("Projeto não possui fotos", project);
+        projectImagesContainer.replaceChildren();
+        projectImagesContainer.setAttribute('aria-busy', 'false');
         return;
     }
     
@@ -262,10 +271,12 @@ document.addEventListener("DOMContentLoaded", () => {
     let imageIndex = 1;
     const totalImages = project.outrasFotos.length;
     
+    projectImagesContainer.replaceChildren();
     project.outrasFotos.forEach((imageUrl) => {
         const normalized = normalizeAssetPath(imageUrl);
         const imageWrapper = document.createElement("div");
         const imageLink = document.createElement("a");
+        imageWrapper.setAttribute('role', 'listitem');
         
         // Configura o link da imagem
         imageLink.href = normalized;
@@ -284,21 +295,30 @@ document.addEventListener("DOMContentLoaded", () => {
         
         // Adiciona lazy loading para melhor performance
         image.loading = "lazy";
-        
-        // Tratamento de erro para imagens que não carregam
-        image.onerror = function() {
-            console.error("Erro ao carregar imagem:", normalized);
-        };
+        image.decoding = "async";
         
         // Monta a estrutura
         imageLink.appendChild(image);
         imageWrapper.appendChild(imageLink);
         projectImagesContainer.appendChild(imageWrapper);
+        trackImageLoading(image, imageWrapper, () => {
+            image.remove();
+            imageLink.removeAttribute('href');
+            imageLink.removeAttribute('data-lightbox');
+            imageLink.removeAttribute('data-title');
+            imageLink.removeAttribute('title');
+            imageLink.removeAttribute('aria-label');
+            imageLink.classList.add('project-image-unavailable');
+            imageLink.setAttribute('aria-disabled', 'true');
+            const errorMessage = document.createElement('span');
+            errorMessage.textContent = imageUnavailableText;
+            imageLink.replaceChildren(errorMessage);
+        });
         
         imageIndex++;
     });
-
-});
+    projectImagesContainer.setAttribute('aria-busy', 'false');
+}
 
 /**
  * Redireciona para a página de projetos quando o projeto não é encontrado

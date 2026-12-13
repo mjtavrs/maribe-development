@@ -14,14 +14,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $csrfToken = getPostString('csrf_token');
-    $name = getPostString('name');
+    $name = normalizeSingleLineText(getPostString('name'));
     $emailAddress = getPostString('email');
-    $address = getPostString('address');
-    $budgetPriority = getPostString('maisImportanteNoOrcamento');
+    $address = normalizeAddressText(getPostString('address'));
+    $budgetPriority = normalizeSingleLineText(getPostString('maisImportanteNoOrcamento'));
     $hasBlueprint = getPostString('imovelTemPlantaOuNao');
-    $projectScope = getPostString('apartamentoCompletoOuAlgunsAmbientes');
-    $residents = getPostString('quantasPessoasResidemEIdades');
-    $projectArea = getPostString('tamanhoEmMetrosQuadrados');
+    $projectScope = normalizeSingleLineText(getPostString('apartamentoCompletoOuAlgunsAmbientes'));
+    $residents = normalizeSingleLineText(getPostString('quantasPessoasResidemEIdades'));
+    $projectArea = trim(getPostString('tamanhoEmMetrosQuadrados'));
     $hasDemolition = getPostString('haveraDemolicaoOuConstrucaoDeParedes');
     $changesElectrical = getPostString('vaiModificarEletrica');
     $changesPlaster = getPostString('vaiModificarGesso');
@@ -96,8 +96,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $errosPorCampo["address"] = "Por favor, digite seu endereço.";
     } elseif (getCountedTextLength($address) > getFormFieldMaxLength($formId, 'address')) {
         $errosPorCampo["address"] = t('validation.maxLength', ['max' => getFormFieldMaxLength($formId, 'address')]);
-    } else {
-        $endereco = sanitizeForEmail($address);
     }
 
     // Validação do que é mais importante no orçamento
@@ -220,6 +218,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $hora_envio = date("d/m/Y \à\s H:i:s");
     $email_subject = "Formulário de Proposta preenchido";
 
+    $addressLink = buildGoogleMapsAddressLink($address);
+
     $mensagem_email = "
     <!DOCTYPE html>
     <html>
@@ -260,7 +260,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </tr>
                                     <tr>
                                         <td style='padding: 10px 0; border-bottom: 1px solid #e0e0e0;'>
-                                            <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>endereço:</strong> <span style='color: #3c3c3b;'>$endereco</span></p>
+                                            <p style='margin: 0; font-size: 14px; color: #3c3c3b;'><strong style='color: #c56e51; font-size: 14px;'>endereço:</strong> <span style='color: #3c3c3b;'>$addressLink</span></p>
                                         </td>
                                     </tr>
                                     <tr>

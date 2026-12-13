@@ -247,6 +247,11 @@ export function initFormValidation() {
  */
 function handleFormSubmit(event) {
     const form = event.target;
+
+    if (form.dataset.submitting === 'true') {
+        event.preventDefault();
+        return;
+    }
     
     // Corrige telefones antes de validar (última linha de defesa contra autocomplete)
     const phoneInputs = form.querySelectorAll('input[type="tel"]');
@@ -264,7 +269,31 @@ function handleFormSubmit(event) {
     if (!isValid) {
         event.preventDefault();
         showErrorToast(getValidationMessage('formError'));
+        return;
     }
+
+    form.dataset.submitting = 'true';
+    form.setAttribute('aria-busy', 'true');
+    form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(control => {
+        if (control.disabled) return;
+        control.dataset.disabledDuringSubmit = 'true';
+        control.disabled = true;
+        control.setAttribute('aria-disabled', 'true');
+    });
+    window.MaribeLoader?.show('form');
+}
+
+function restoreFormsAfterNavigation() {
+    document.querySelectorAll('form[data-submitting="true"]').forEach(form => {
+        delete form.dataset.submitting;
+        form.removeAttribute('aria-busy');
+        form.querySelectorAll('[data-disabled-during-submit="true"]').forEach(control => {
+            delete control.dataset.disabledDuringSubmit;
+            control.disabled = false;
+            control.removeAttribute('aria-disabled');
+        });
+    });
+    window.MaribeLoader?.hide();
 }
 
 /**
@@ -789,4 +818,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initFormValidation();
     loadServerErrors();
 });
+
+window.addEventListener('pageshow', restoreFormsAfterNavigation);
 

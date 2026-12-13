@@ -57,6 +57,7 @@ $turnstileSiteKey = getTurnstileSiteKey();
     <link rel="stylesheet" href="/styles/shared/separator.css" />
     <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/cookiePopup.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/forms.css'), ENT_QUOTES, 'UTF-8'); ?>" />
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(versionedAssetUrl('styles/shared/maribeLoader.css'), ENT_QUOTES, 'UTF-8'); ?>" />
     <link rel="stylesheet" href="/styles/shared/toast.css" />
     <link rel="stylesheet" href="/styles/shared/scrollToTop.css" />
     <link rel="stylesheet" href="/styles/shared/accessibilityWidget.css" />
@@ -87,6 +88,7 @@ $turnstileSiteKey = getTurnstileSiteKey();
             'toastErrorTitle' => t('toast.error.title')
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
     </script>
+    <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/maribeLoader.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script type="module" src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/formValidation.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="<?php echo htmlspecialchars(versionedAssetUrl('src/js/cookiePopup.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="/src/js/floatingLabel.js"></script>
@@ -222,6 +224,7 @@ $turnstileSiteKey = getTurnstileSiteKey();
         </main>
         <?php include 'includes/footer.php'; ?>
     </div>
+    <?php include 'includes/maribeLoader.php'; ?>
     <?php include 'includes/accessibilityWidget.php'; ?>
     <?php include 'includes/scrollToTop.php'; ?>
 </body>

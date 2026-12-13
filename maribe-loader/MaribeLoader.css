@@ -1,0 +1,130 @@
+/* Importe este arquivo junto de MaribeLoader.tsx. Todas as classes são locais
+   ao componente; nenhuma regra altera body, scroll ou o conteúdo da aplicação. */
+.maribe-loader {
+  --maribe-loader-veil: rgb(249 245 240 / 68%);
+  --maribe-loader-haze-color: #c56e51;
+  --maribe-loader-haze-opacity: .15;
+  --maribe-loader-fade: 200ms;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--maribe-loader-z-index, 9999);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding: 20px;
+  overflow: hidden;
+  background: var(--maribe-loader-veil);
+  -webkit-backdrop-filter: blur(var(--maribe-loader-blur, 12px));
+  backdrop-filter: blur(var(--maribe-loader-blur, 12px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--maribe-loader-fade) ease,
+    visibility 0s linear var(--maribe-loader-fade);
+}
+
+/* Herda o color-scheme da aplicação, como no playground. As cores do SVG
+   permanecem iguais nos dois temas. O primeiro valor acima é o fallback. */
+@supports (color: light-dark(white, black)) {
+  .maribe-loader {
+    --maribe-loader-veil: light-dark(rgb(249 245 240 / 68%), rgb(29 28 25 / 72%));
+  }
+}
+
+@supports not (color: light-dark(white, black)) {
+  @media (prefers-color-scheme: dark) {
+    .maribe-loader {
+      --maribe-loader-veil: rgb(29 28 25 / 72%);
+    }
+  }
+}
+
+.maribe-loader[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+  animation: maribe-loader-enter var(--maribe-loader-fade) ease both;
+}
+
+.maribe-loader__logo {
+  position: relative;
+  display: block;
+  width: var(--maribe-loader-size, 278px);
+  max-width: 100%;
+  max-height: calc(100dvh - 40px);
+  height: auto;
+  overflow: visible;
+}
+
+/* Antes da hidratação, sem WAAPI ou com movimento reduzido: marca estática. */
+.maribe-loader__piece {
+  opacity: 1;
+}
+
+.maribe-loader[data-motion="animated"] .maribe-loader__piece {
+  opacity: .18;
+}
+
+.maribe-loader__haze {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 350px;
+  max-width: 92%;
+  height: 225px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--maribe-loader-haze-color) 0%, transparent 67%);
+  filter: blur(36px);
+  opacity: var(--maribe-loader-haze-opacity);
+  transform: translate(-50%, -50%);
+  animation: maribe-loader-haze-drift 8s ease-in-out infinite alternate;
+  animation-play-state: paused;
+  pointer-events: none;
+}
+
+.maribe-loader[data-active="true"][data-motion="animated"] .maribe-loader__haze {
+  animation-play-state: running;
+}
+
+.maribe-loader__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes maribe-loader-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes maribe-loader-haze-drift {
+  from { transform: translate(-54%, -48%) scale(.97); }
+  to { transform: translate(-46%, -53%) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maribe-loader,
+  .maribe-loader[data-active="true"] {
+    animation: none;
+    transition: none;
+  }
+
+  .maribe-loader__haze {
+    animation: none;
+  }
+
+  .maribe-loader .maribe-loader__piece {
+    opacity: 1 !important;
+  }
+}

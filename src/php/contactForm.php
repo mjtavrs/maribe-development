@@ -14,11 +14,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $csrfToken = getPostString('csrf_token');
-    $name = getPostString('name');
+    $name = normalizeSingleLineText(getPostString('name'));
     $emailAddress = getPostString('email');
     $phone = getPostString('phone');
     $subjectCode = getPostString('subject');
-    $subjectOther = getPostString('subjectOther');
+    $subjectOther = normalizeSingleLineText(getPostString('subjectOther'));
     $message = getPostString('message');
     $privacyConsent = getPostString('privacy');
 
